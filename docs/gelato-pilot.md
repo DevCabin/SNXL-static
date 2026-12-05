@@ -34,3 +34,7 @@ Example shape only; replace all variant values with the verified ones:
 5. Compare the quoted item and delivery options against the dashboard. Check negative paths with `node --test test/gelato-quote.test.mjs`, then run `npm run build && npm run validate`. Tests use a fake Gelato response. Only a credentialed preview request proves the real quote works.
 
 Before expanding the pilot, build an explicit variant map and verify print-ready assets for each combination. Keep quote prices separate from customer prices. Order creation and any real fulfillment must remain off until a separate workflow is approved and tested.
+
+### One-off Preview verification
+
+If Preview authentication prevents a direct test, the build can run the same quote handler server-side without weakening protection. Set `GELATO_PILOT_SMOKE_SHA` on the pilot branch to the exact commit to check, then deploy it as a Preview. Read `GELATO_PILOT_CHECK` in the Vercel build logs. This prints only sanitized quote results or a generic error. Clear the opt-in after the check; if not set, the script makes no request. A pass with Gelato's sample art verifies the blank and API connection, not the original ShirtNerdXL design.

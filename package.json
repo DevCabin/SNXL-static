@@ -8,7 +8,8 @@
     "start": "next start",
     "optimize-images": "node scripts/optimize-images.mjs",
     "normalize": "node scripts/normalize-catalog.mjs",
-    "validate": "node scripts/validate.mjs"
+    "validate": "node scripts/validate.mjs",
+    "prebuild": "node scripts/verify-gelato-pilot.mjs"
   },
   "dependencies": {
     "next": "^15.5.4",
