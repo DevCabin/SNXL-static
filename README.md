@@ -1,8 +1,8 @@
 # ShirtNerdXL 2.0 — Static Next.js Catalog
 
-**Version 2.1.3** (see `package.json`) — feature-complete storefront: 53 static product pages, request-form ordering, full SEO, self-hosted images and favicon. **Live:** https://shirtnerdxl.com (Vercel). All validation gates passing; remaining owner tasks below.
+**Version 2.1.3** (see `package.json`) — feature-complete storefront: 79 static product pages, request-form ordering, full SEO, self-hosted images and favicon. **Live:** https://shirtnerdxl.com (Vercel). All validation gates passing; remaining owner tasks below.
 
-Inquiry-based T-shirt storefront for shirtnerdxl.com. Next.js (TypeScript, App Router) + Tailwind CSS v4, fully static-generated, hosted on Vercel. **No cart, no checkout, no database, no Shopify, no Stripe, no Gelato API.** Customers browse designs, pick size/color, and send a Formspree request; the owner confirms and fulfills manually via Gelato.
+Inquiry-based T-shirt storefront for shirtnerdxl.com. Next.js (TypeScript, App Router) + Tailwind CSS v4, fully static-generated, hosted on Vercel. **No cart, checkout, database, Shopify, Stripe, or automatic fulfillment.** Customers browse designs, pick size/color, and send a Formspree request; the owner confirms and fulfills manually via Gelato. An [owner-only Gelato quote pilot](docs/gelato-pilot.md) runs only when configured in development or a Vercel Preview; production ordering is unchanged.
 
 > Resumable agent build plan & progress log: see `PLAN.md`.
 > Next-session handoff (missing designs, owner tasks, parked items): see `NEXT-STEPS.md`.
