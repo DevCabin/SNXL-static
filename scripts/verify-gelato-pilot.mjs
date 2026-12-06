@@ -53,14 +53,19 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
               from: /^[A-Z]{2}$/.test(q.fulfillmentCountry ?? '') ? q.fulfillmentCountry : undefined,
               products: (Array.isArray(q.products) ? q.products : []).slice(0,5).map(x => ({
                 exact: x.productUid === uid, item: x.itemReferenceId === 'pilot-tee',
-                unit: x.quantity === 1, priceType: typeof x.price, currencyType: typeof x.currency,
+                unit: x.quantity === 1, price: Number.isFinite(x.price) ? x.price : null,
+                currency: /^[A-Z]{3}$/.test(x.currency ?? '') ? x.currency : null,
               })),
-              methods: Array.isArray(q.shipmentMethods) ? q.shipmentMethods.length : null,
+              methods: Array.isArray(q.shipmentMethods) ? q.shipmentMethods.slice(0,6).map(m => ({
+                price: Number.isFinite(m.price) ? m.price : null,
+                currency: /^[A-Z]{3}$/.test(m.currency ?? '') ? m.currency : null,
+                type: ['normal','standard','express','pick_up','pallet'].includes(m.type) ? m.type : null,
+              })) : null,
             })) };
           return res;
         };
         const res = await handlePilotQuote(request, { env: {...env, NODE_ENV: 'production',
-          GELATO_PILOT_VARIANT: JSON.stringify({...configured, productUid: uid, size})}, catalog, destination: city, fetcher });
+          GELATO_PILOT_VARIANT: JSON.stringify({...configured, productUid: uid, size})}, catalog, destination: city, swedenQuoteAddress: city === 'stockholm' ? configured.swedenQuoteAddress : undefined, fetcher });
         return { label, ...shape, http:res.status, result:await res.json() };
       };
       const stock = async () => {
@@ -83,7 +88,7 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       console.info('GELATO_STOCKHOLM_STOCK ' + JSON.stringify(inventory));
       for (const quote of quotes) console.info('GELATO_STOCKHOLM_PROBE ' + JSON.stringify(quote));
     } else {
-    const response = await handlePilotQuote(request, { env: { ...env, NODE_ENV: 'production' }, catalog, destination });
+    const response = await handlePilotQuote(request, { env: { ...env, NODE_ENV: 'production' }, catalog, destination, swedenQuoteAddress: configured?.swedenQuoteAddress });
     const result = await response.json();
     // The handler returns only quote amounts and generic errors, never raw provider data.
     console.info('GELATO_PILOT_CHECK ' + JSON.stringify({ http: response.status, destination, artworkVerified, ...result }));

@@ -89,3 +89,17 @@ test('the owner-only quote check can use a fixed Stockholm test destination', as
   assert.equal((await handlePilotQuote(request(), { env, catalog, destination: 'unlisted',
     fetcher: async () => assert.fail('Unexpected network request') })).status, 503);
 });
+
+test('only a server-configured Swedish test address can override the sandbox fixture', async () => {
+  const check = async (url, options) => {
+    const { recipient } = JSON.parse(options.body);
+    assert.deepEqual(recipient, { country: 'SE', firstName: 'Sandbox', lastName: 'Tester',
+      addressLine1: 'Example Street 12', city: 'Example City', postCode: '12345', email: 'quote-test@example.com' });
+    return Response.json(upstream);
+  };
+  const swedenQuoteAddress = { street: 'Example Street 12', city: 'Example City', postal: '123 45' };
+  const opts = { env, catalog, destination: 'stockholm', swedenQuoteAddress, fetcher: check };
+  assert.equal((await handlePilotQuote(request(), opts)).status, 200);
+  assert.equal((await handlePilotQuote(request(), { ...opts, swedenQuoteAddress: {...swedenQuoteAddress, postal:'bad'},
+    fetcher: async () => assert.fail('Invalid address must not be sent') })).status, 503);
+});
