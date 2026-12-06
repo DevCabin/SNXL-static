@@ -33,7 +33,27 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       headers: { Authorization: 'Bearer ' + (env.SNXL_QUOTE_TOKEN?.trim() ?? '') },
     });
     const destination = configured?.destination ?? 'austin';
-    if (destination === 'stockholm' && configured?.stockCheck === true &&
+    const requireEuStock = configured?.requireEuStock === true;
+    let euStock = null;
+    if (requireEuStock) {
+      if (destination !== 'stockholm' ||
+          configured.productUid !== 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_ultracotton_gsi_5xl_gco_black_gpr_4-0_gildan_2000' ||
+          env.GELATO_PILOT_ENABLED !== '1' || !env.GELATO_SANDBOX_API_KEY?.trim()) throw new Error('Unsupported stock check');
+      const stockResponse = await fetch('https://product.gelatoapis.com/v3/stock/region-availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-API-KEY': env.GELATO_SANDBOX_API_KEY.trim() },
+        body: JSON.stringify({ products: [configured.productUid] }),
+        redirect: 'error', signal: AbortSignal.timeout(8000),
+      });
+      const stock = await stockResponse.json().catch(() => null);
+      const item = stock?.productsAvailability?.find(x => x.productUid === configured.productUid);
+      const status = item && Object.values(item).find(Array.isArray)?.find(x => x.stockRegionUid === 'EU')?.status;
+      euStock = typeof status === 'string' && /^[a-z-]{1,32}$/.test(status) ? status : 'unverified';
+      console.info('GELATO_EU_BLANK_STOCK ' + JSON.stringify({ http: stockResponse.status, exactVariant: Boolean(item), euStock }));
+    }
+    if (requireEuStock && euStock !== 'in-stock') {
+      console.info('GELATO_PILOT_CHECK ' + JSON.stringify({ skipped: true, euStock }));
+    } else if (destination === 'stockholm' && configured?.stockCheck === true &&
         configured.productUid === 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_prm_gsi_5xl_gco_black_gpr_4-0_bella-and-canvas_3001') {
       const control = configured.productUid.replace('gsi_5xl','gsi_4xl');
       const alternate = 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_heavy-weight_gsi_5xl_gco_black_gpr_4-0_gildan_5000';
