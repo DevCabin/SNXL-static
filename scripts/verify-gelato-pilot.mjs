@@ -33,10 +33,61 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       headers: { Authorization: 'Bearer ' + (env.SNXL_QUOTE_TOKEN?.trim() ?? '') },
     });
     const destination = configured?.destination ?? 'austin';
+    if (destination === 'stockholm' && configured?.stockCheck === true &&
+        configured.productUid === 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_prm_gsi_5xl_gco_black_gpr_4-0_bella-and-canvas_3001') {
+      const control = configured.productUid.replace('gsi_5xl','gsi_4xl');
+      const alternate = 'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_heavy-weight_gsi_5xl_gco_black_gpr_4-0_gildan_5000';
+      const probes = [
+        ['bella5-stockholm', configured.productUid, '5XL', 'stockholm'],
+        ['bella4-stockholm', control, '4XL', 'stockholm'],
+        ['gildan5-stockholm', alternate, '5XL', 'stockholm'],
+        ['bella5-austin', configured.productUid, '5XL', 'austin'],
+      ];
+      const probe = async ([label, uid, size, city]) => {
+        let shape;
+        const fetcher = async (url, options) => {
+          const res = await fetch(url, options);
+          const raw = await res.clone().json().catch(() => null);
+          shape = { upstream: res.status, count: Array.isArray(raw?.quotes) ? raw.quotes.length : null,
+            options: (Array.isArray(raw?.quotes) ? raw.quotes : []).slice(0,5).map(q => ({
+              from: /^[A-Z]{2}$/.test(q.fulfillmentCountry ?? '') ? q.fulfillmentCountry : undefined,
+              products: (Array.isArray(q.products) ? q.products : []).slice(0,5).map(x => ({
+                exact: x.productUid === uid, item: x.itemReferenceId === 'pilot-tee',
+                unit: x.quantity === 1, priceType: typeof x.price, currencyType: typeof x.currency,
+              })),
+              methods: Array.isArray(q.shipmentMethods) ? q.shipmentMethods.length : null,
+            })) };
+          return res;
+        };
+        const res = await handlePilotQuote(request, { env: {...env, NODE_ENV: 'production',
+          GELATO_PILOT_VARIANT: JSON.stringify({...configured, productUid: uid, size})}, catalog, destination: city, fetcher });
+        return { label, ...shape, http:res.status, result:await res.json() };
+      };
+      const stock = async () => {
+        try {
+          const res = await fetch('https://product.gelatoapis.com/v3/stock/region-availability', {
+            method:'POST', headers:{'Content-Type':'application/json','X-API-KEY':env.GELATO_SANDBOX_API_KEY?.trim()},
+            body:JSON.stringify({products:[configured.productUid, control, alternate]}),
+            signal:AbortSignal.timeout(8000), redirect:'error',
+          });
+          const raw = await res.json().catch(() => null);
+          const counts = (raw?.productsAvailability ?? []).map(x => ({
+            item: x.productUid === configured.productUid ? 'bella5' : x.productUid === control ? 'bella4' : x.productUid === alternate ? 'gildan5' : 'unknown',
+            regions: Object.values(x).find(Array.isArray)?.filter(z => ['EU','US-CA'].includes(z.stockRegionUid))
+              .map(z=>({region:z.stockRegionUid,status: /^[a-z-]{1,32}$/.test(z.status) ? z.status : 'unknown'})) ?? [],
+          }));
+          return { upstream:res.status, counts };
+        } catch { return { error:'Stock check did not respond' }; }
+      };
+      const [inventory, quotes] = await Promise.all([stock(), Promise.all(probes.map(probe))]);
+      console.info('GELATO_STOCKHOLM_STOCK ' + JSON.stringify(inventory));
+      for (const quote of quotes) console.info('GELATO_STOCKHOLM_PROBE ' + JSON.stringify(quote));
+    } else {
     const response = await handlePilotQuote(request, { env: { ...env, NODE_ENV: 'production' }, catalog, destination });
     const result = await response.json();
     // The handler returns only quote amounts and generic errors, never raw provider data.
     console.info('GELATO_PILOT_CHECK ' + JSON.stringify({ http: response.status, destination, artworkVerified, ...result }));
+    }
   } catch {
     console.info('GELATO_PILOT_CHECK {"error":"Unable to run the preview quote check."}');
   }
