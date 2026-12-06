@@ -75,3 +75,17 @@ test('vendor failures and unmatched or empty quotes do not expose provider respo
     assert.doesNotMatch(await result.text(), /private details/);
   }
 });
+
+test('the owner-only quote check can use a fixed Stockholm test destination', async () => {
+  const fetcher = async (url, options) => {
+    assert.equal(url, 'https://order.gelatoapis.com/v4/orders:quote');
+    const { recipient, currency } = JSON.parse(options.body);
+    assert.deepEqual(recipient, { country: 'SE', firstName: 'Sandbox', lastName: 'Tester',
+      addressLine1: 'Drottninggatan 1', city: 'Stockholm', postCode: '11151', email: 'quote-test@example.com' });
+    assert.equal(currency, 'USD');
+    return Response.json(upstream);
+  };
+  assert.equal((await handlePilotQuote(request(), { env, catalog, fetcher, destination: 'stockholm' })).status, 200);
+  assert.equal((await handlePilotQuote(request(), { env, catalog, destination: 'unlisted',
+    fetcher: async () => assert.fail('Unexpected network request') })).status, 503);
+});

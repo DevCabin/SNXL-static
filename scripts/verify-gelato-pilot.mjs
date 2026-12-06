@@ -32,10 +32,11 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       method: 'POST',
       headers: { Authorization: 'Bearer ' + (env.SNXL_QUOTE_TOKEN?.trim() ?? '') },
     });
-    const response = await handlePilotQuote(request, { env: { ...env, NODE_ENV: 'production' }, catalog });
+    const destination = configured?.destination ?? 'austin';
+    const response = await handlePilotQuote(request, { env: { ...env, NODE_ENV: 'production' }, catalog, destination });
     const result = await response.json();
     // The handler returns only quote amounts and generic errors, never raw provider data.
-    console.info('GELATO_PILOT_CHECK ' + JSON.stringify({ http: response.status, artworkVerified, ...result }));
+    console.info('GELATO_PILOT_CHECK ' + JSON.stringify({ http: response.status, destination, artworkVerified, ...result }));
   } catch {
     console.info('GELATO_PILOT_CHECK {"error":"Unable to run the preview quote check."}');
   }
