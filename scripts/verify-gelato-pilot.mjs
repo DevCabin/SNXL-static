@@ -151,3 +151,12 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
   const reply = await quoteLegonaut('5XL', {env});
   console.info('LEGONAUT_CHECKOUT_SMOKE ' + JSON.stringify({status:reply.status,...await reply.json()}));
 }
+
+if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-pilot' &&
+    env.SNXL_STRIPE_SMOKE_SHA && env.SNXL_STRIPE_SMOKE_SHA === env.VERCEL_GIT_COMMIT_SHA) {
+  const {startLegonautCheckout}=await import('../lib/legonaut-stripe.mjs');
+  const {randomUUID}=await import('node:crypto');
+  const res=await startLegonautCheckout({size:'5XL',attempt:randomUUID()},{env});
+  const result=await res.json();
+  console.info('SNXL_STRIPE_TEST '+JSON.stringify({status:res.status,testCheckout:typeof result.url==='string',error:result.error}));
+}

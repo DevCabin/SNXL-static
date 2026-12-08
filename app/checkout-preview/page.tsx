@@ -10,7 +10,7 @@ export const metadata = { title: "Legonaut Sandbox", robots: {index:false,follow
 export default async function CheckoutPreview({searchParams}: {searchParams:Promise<{result?:string}>}) {
   if (!isPilotEnvironment(process.env)) notFound();
   const {result}=await searchParams;
-  const stripeEnabled=/^(rk|sk)_test_[A-Za-z0-9]+$/.test(process.env.STRIPE_SECRET_KEY?.trim() ?? "");
+  const stripeEnabled=/^(rk|sk)_test_[A-Za-z0-9]+$/.test(process.env.TEST_SECRET_KEY?.trim() ?? "");
   return <Container className="max-w-3xl py-10 sm:py-14">
     <a className="text-sm underline" href={"/products/"+handle}>Back to Legonaut</a>
     <p className="mt-6 text-sm font-bold uppercase tracking-wider">Gelato sandbox</p>

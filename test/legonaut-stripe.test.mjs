@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startLegonautCheckout} from '../lib/legonaut-stripe.mjs';
-const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'gelato-quote-pilot',STRIPE_SECRET_KEY:'rk_test_fake',VERCEL_URL:'snxl-checkout-example.vercel.app'};
+const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'gelato-quote-pilot',TEST_SECRET_KEY:'rk_test_fake',VERCEL_URL:'snxl-checkout-example.vercel.app'};
 const attempt='0c6f8f2a-6543-44f7-be39-e23948a307eb';
 const getQuote=async(size)=>Response.json({size,shipping:{cents:499}});
 test('cannot reach Stripe with live key or from production',async()=>{
   const fetcher=()=>assert.fail('unexpected external call');
-  for(const [over,status] of [[{STRIPE_SECRET_KEY:'rk_live_fake'},503],[{VERCEL_ENV:'production'},404]]) {
+  for(const [over,status] of [[{TEST_SECRET_KEY:'rk_live_fake'},503],[{VERCEL_ENV:'production'},404]]) {
     assert.equal((await startLegonautCheckout({size:'5XL',attempt},{env:{...env,...over},getQuote,fetcher})).status,status);
   }
 });
