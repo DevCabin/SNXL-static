@@ -23,10 +23,10 @@ export async function POST(request: Request) {
     }
     body += decoder.decode();
     const data = JSON.parse(body);
-    if (!data || typeof data !== "object" || Object.keys(data).length !== 1 || typeof data.size !== "string") {
+    if (!data || typeof data !== "object" || Object.keys(data).some(k=>k!=="size"&&k!=="destination") || typeof data.size !== "string") {
       return new Response(null, {status:400});
     }
-    return quoteLegonaut(data.size, {env:process.env});
+    return quoteLegonaut(data.size, {env:process.env,destination:data.destination});
   } catch {
     return new Response(null, {status:400});
   }

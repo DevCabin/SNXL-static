@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/legonaut-experiment-smoke.mjs && next build",
     "start": "next start",
     "optimize-images": "node scripts/optimize-images.mjs",
     "normalize": "node scripts/normalize-catalog.mjs",

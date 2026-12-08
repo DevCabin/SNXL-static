@@ -21,8 +21,8 @@ export async function POST(request: Request) {
       raw+=decoder.decode(chunk.value,{stream:true});
     }
     const data=JSON.parse(raw+decoder.decode());
-    if(!data||typeof data!=="object"||Object.keys(data).length!==2||
+    if(!data||typeof data!=="object"||Object.keys(data).some(k=>!["size","attempt","destination"].includes(k))||
        typeof data.size!=="string"||typeof data.attempt!=="string") return new Response(null,{status:400});
-    return startLegonautCheckout({size:data.size,attempt:data.attempt},{env:process.env});
+    return startLegonautCheckout({size:data.size,attempt:data.attempt,destination:data.destination},{env:process.env});
   }catch{return new Response(null,{status:400});}
 }

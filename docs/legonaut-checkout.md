@@ -16,3 +16,10 @@ Confirm the payment provider, shipping markets and tax settings. Create an order
 ## Optional hosted Stripe sandbox step
 
 Set a Preview-only `TEST_SECRET_KEY` that begins with `rk_test_` or `sk_test_`. The protected page then offers a Stripe test checkout after a Gelato quote. `app/api/stripe/legonaut/route.ts` permits only the preview's own origin, and `lib/legonaut-stripe.mjs` enforces sandbox keys, quotes shipping again server-side, passes the selected variant's server price, and only redirects to a test Stripe session. The Stripe return page is informational; it does not assert payment or place a Gelato order. This test uses an Austin shipping example even if another test address is entered in Stripe. Run `node --test test/legonaut*.test.mjs`.
+
+## Run the purchase experiment
+
+- Open the protected preview at `/checkout-preview`. Pick the black tee size and one of the synthetic destinations. The API resolves the size, retail price and shipping on the server.
+- Stripe receives a test-key-only session with a fresh Gelato shipping quote. Only use Stripe's documented test card and fake customer information. The destination selected in the preview is a shipping example, not a real fulfillment address.
+- When Stripe returns the tester to the preview, the server checks the test session ID, paid state, product price, purpose, and destination using its test key. Merely visiting the return link cannot display a verified receipt.
+- The preview does not call Gelato create order, push this code to production, or collect real payments or tax. Checkout, refunds, shipping, tax setup, and operational order tracking are separate launch work for real sales.
