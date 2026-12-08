@@ -180,3 +180,37 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
   const result=await res.json();
   console.info('SNXL_STRIPE_TEST '+JSON.stringify({status:res.status,testCheckout:typeof result.url==='string',error:result.error}));
 }
+
+if(env.VERCEL_ENV==='preview' && env.VERCEL_GIT_COMMIT_REF==='legonaut-fulfillment-prep' &&
+   env.SNXL_GELATO_PREFLIGHT_SHA && env.SNXL_GELATO_PREFLIGHT_SHA===env.VERCEL_GIT_COMMIT_SHA){
+  const {getLegonautVariant,sizes}=await import('../lib/legonaut-catalog.mjs');
+  const {randomUUID}=await import('node:crypto');
+  const key=(env.GELATO_API_KEY??env.GELATO_SANDBOX_API_KEY)?.trim();
+  const variants=sizes.map(getLegonautVariant);
+  const recipient={country:'US',firstName:'Connection',lastName:'Check',addressLine1:'123 Example Street',
+    city:'Austin',state:'TX',postCode:'78701',email:'quote-test@example.com'};
+  const send=(url,data)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-API-KEY':key},
+    body:JSON.stringify(data),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!key){console.info('SNXL_GELATO_PREFLIGHT {"error":"missing-gelato-key"}');}
+  else try {
+    const stock=await send('https://product.gelatoapis.com/v3/stock/region-availability',{products:variants.map(v=>v.productUid)});
+    const data=await stock.json().catch(()=>null);
+    const results=await Promise.all(variants.map(async v=>{
+      const a=data?.productsAvailability?.find(i=>i.productUid===v.productUid);
+      const availability=a?.availability;
+      const stockStatus=availability?.find(i=>i.stockRegionUid==='US-CA')?.status ?? availability?.find(i=>i.stockRegionUid==='US')?.status;
+      const known=['in-stock','out-of-stock','out-of-stock-replenishable','non-stockable','not-found'].includes(stockStatus)?stockStatus:null;
+      try {
+        const r=await send('https://order.gelatoapis.com/v4/orders:quote',{orderReferenceId:'snxl-readonly-'+randomUUID(),
+          customerReferenceId:'snxl-readonly',currency:'USD',allowMultipleQuotes:false,recipient,
+          products:[{itemReferenceId:'pilot-tee',productUid:v.productUid,quantity:1,files:[{type:'default',
+            url:'https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/logo.png'}]}]});
+        const q=(await r.json().catch(()=>null))?.quotes?.find(x=>x.products?.some(p=>p.productUid===v.productUid&&p.currency==='USD'&&Number.isFinite(p.price)));
+        const item=q?.products?.find(p=>p.productUid===v.productUid&&p.currency==='USD');
+        const ground=q?.shipmentMethods?.filter(m=>['normal','standard'].includes(m.type)&&m.currency==='USD'&&Number.isFinite(m.price)).sort((a,b)=>a.price-b.price)[0];
+        return{size:v.size,stock:known,quoteStatus:r.status,product:item?.price??null,ground:ground?.price??null};
+      } catch {return{size:v.size,stock:known,quoteStatus:0};}
+    }));
+    console.info('SNXL_GELATO_PREFLIGHT '+JSON.stringify({stockStatus:stock.status,results}));
+  } catch { console.info('SNXL_GELATO_PREFLIGHT {"error":"live-account-read-check-failed"}'); }
+}
