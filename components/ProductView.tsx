@@ -13,7 +13,7 @@ import VariantSelector from "./VariantSelector";
 import RequestForm from "./RequestForm";
 import { REQUEST_COPY } from "@/data/config";
 
-export default function ProductView({ product }: { product: Product }) {
+export default function ProductView({ product, checkoutMode }: { product: Product; checkoutMode?: "live" | "test" | null }) {
   const strict = product.selectionMode === "strict";
   const initialSize = useMemo(
     () => (strict ? strictSizes(product)[0] : SUPPORTED_SIZES[0]),
@@ -38,6 +38,7 @@ export default function ProductView({ product }: { product: Product }) {
   }
 
   const price = priceForSize(size);
+  const shownPrice=checkoutMode?(["4XL","5XL"].includes(size)?28.99:26.99):price;
   const sku = bestMatchSku(product, size, color);
 
   return (
@@ -46,16 +47,16 @@ export default function ProductView({ product }: { product: Product }) {
         {product.title}
       </h1>
       <p className="mt-3 text-lg font-bold">
-        {price !== null ? formatPrice(price) : formatPrice(product.fromPrice)}
+        {shownPrice !== null ? formatPrice(shownPrice) : formatPrice(product.fromPrice)}
         <span className="ml-2 text-xs font-normal uppercase tracking-wider text-ink/60">
           shirt only — shipping &amp; taxes not included
         </span>
       </p>
       <p className="mt-1 text-xs uppercase tracking-wider text-ink/60">
-        L–3XL {formatPrice(24.99)} · 4XL–5XL {formatPrice(26.99)}
+        L–3XL {formatPrice(checkoutMode?26.99:24.99)} · 4XL–5XL {formatPrice(checkoutMode?28.99:26.99)}
       </p>
 
-      <div className="mt-6">
+      {!checkoutMode&&<><div className="mt-6">
         <VariantSelector
           product={product}
           size={size}
@@ -74,7 +75,7 @@ export default function ProductView({ product }: { product: Product }) {
             sku={sku}
             size={size}
             color={color}
-            displayedPrice={price !== null ? formatPrice(price) : ""}
+            displayedPrice={shownPrice !== null ? formatPrice(shownPrice) : ""}
           />
         </div>
       </div>
@@ -83,7 +84,7 @@ export default function ProductView({ product }: { product: Product }) {
         Sending a request is not a purchase and does not place an order. We
         confirm availability, shipping and payment by email before anything is
         printed.
-      </p>
+      </p></>}
     </div>
   );
 }

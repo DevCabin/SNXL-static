@@ -11,7 +11,7 @@ export async function POST(request:Request) {
   if (mode !== "test" && mode !== "live" && mode !== "verify") return new Response(null,{status:404});
   if ((mode==="verify" && env.VERCEL_ENV!=="production") ||
       (mode==="live" && (env.VERCEL_ENV!=="production" || env.SNXL_LEGONAUT_LIVE_CHECKOUT!=="1")) ||
-      (mode==="test" && (env.VERCEL_ENV!=="preview" || env.VERCEL_GIT_COMMIT_REF!=="legonaut-fulfillment-prep"))) {
+      (mode==="test" && (env.VERCEL_ENV!=="preview" || !["legonaut-fulfillment-prep","legonaut-checkout-release"].includes(env.VERCEL_GIT_COMMIT_REF??"")))) {
     return new Response(null,{status:404});
   }
   const secret=env.STRIPE_WEBHOOK_SECRET;

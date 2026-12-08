@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import Container from "@/components/ui/Container";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Gallery from "@/components/Gallery";
+import LegonautCheckout from "@/components/LegonautCheckout";
+import {checkoutMode} from "@/lib/legonaut-checkout.mjs";
+import {handle as legonautHandle} from "@/lib/legonaut-catalog.mjs";
 import ProductView from "@/components/ProductView";
 import ProductGrid from "@/components/ProductGrid";
 import { getByHandle, getProducts, getRelated } from "@/lib/catalog";
@@ -25,12 +28,16 @@ export async function generateMetadata({
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ handle: string }>;
+  searchParams: Promise<{ checkout?: string }>;
 }) {
   const { handle } = await params;
   const product = getByHandle(handle);
   if (!product) notFound();
+  const mode=handle===legonautHandle?checkoutMode(process.env):null;
+  const result=mode?(await searchParams).checkout:null;
   const related = getRelated(product);
 
   return (
@@ -47,7 +54,12 @@ export default async function ProductPage({
         </nav>
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <Gallery images={product.gallery} title={product.title} />
-          <ProductView product={product} />
+          <div>
+            {result==="returned" && <p role="status" className="mb-4 border p-3">Check your email for Stripe’s receipt. Returning here alone does not confirm payment.</p>}
+            {result==="canceled" && <p role="status" className="mb-4 border p-3">You left Stripe Checkout. You can start again below.</p>}
+            <ProductView product={product} checkoutMode={mode} />
+            {mode&&<LegonautCheckout mode={mode}/>}
+          </div>
         </div>
         <section className="mt-14 max-w-3xl">
           <SectionTitle className="text-xl sm:text-2xl">About this design</SectionTitle>

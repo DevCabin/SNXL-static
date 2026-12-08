@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
       <div className="mt-6 space-y-4 text-sm leading-7 text-ink/80">
         <p>
           This website is a catalog with request forms. There is no account
-          system, no checkout, and no advertising trackers installed by us.
+          system and no advertising trackers installed by us.
         </p>
         <p>
           <strong>What we collect.</strong> When you send a request or contact
@@ -26,8 +26,10 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>How it is handled.</strong> Forms are delivered by Formspree,
           our form processor. Submissions are emailed to us so we can answer
-          your request. We do not sell or share your information with anyone
-          else, and we do not use it for automated marketing.
+          your request. We do not sell your information or use it for automated marketing.
+        </p>
+        <p>
+          <strong>Online orders.</strong> Where checkout is offered, we collect your contact and shipping information to quote delivery and fulfill your purchase. Stripe processes payments and receives the details needed for checkout and tax. Gelato receives the delivery details needed to quote and fulfill your order. We don’t receive your card number.
         </p>
         <p>
           <strong>What we never collect.</strong> We never ask for card numbers,
