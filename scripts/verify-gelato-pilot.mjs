@@ -148,6 +148,16 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
 if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-pilot' &&
     env.SNXL_CHECKOUT_SMOKE_SHA && env.SNXL_CHECKOUT_SMOKE_SHA === env.VERCEL_GIT_COMMIT_SHA) {
   const {quoteLegonaut} = await import('../lib/legonaut-gelato.mjs');
-  const reply = await quoteLegonaut('5XL', {env});
+  const reply = await quoteLegonaut('5XL', {env, fetcher:async (...args) => {
+    const response = await fetch(...args);
+    try {
+      const raw = await response.clone().json();
+      console.info('LEGONAUT_SANDBOX_SHAPE '+JSON.stringify((raw.quotes??[]).slice(0,2).map(q=>({
+        products:(q.products??[]).slice(0,3).map(p=>[p.itemReferenceId,p.productUid,p.currency,typeof p.price,p.quantity]),
+        methods:(q.shipmentMethods??[]).slice(0,8).map(m=>[m.currency,m.isPrivate,m.type,typeof m.price])
+      }))));
+    } catch {}
+    return response;
+  }});
   console.info('LEGONAUT_CHECKOUT_SMOKE ' + JSON.stringify({status:reply.status,...await reply.json()}));
 }

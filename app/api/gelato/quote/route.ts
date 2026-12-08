@@ -5,5 +5,5 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  return handlePilotQuote(request, { env: process.env, catalog });
+  return handlePilotQuote(request, { env: process.env, catalog, swedenQuoteAddress: undefined });
 }
