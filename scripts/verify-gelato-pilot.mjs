@@ -156,7 +156,16 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
     env.SNXL_STRIPE_SMOKE_SHA && env.SNXL_STRIPE_SMOKE_SHA === env.VERCEL_GIT_COMMIT_SHA) {
   const {startLegonautCheckout}=await import('../lib/legonaut-stripe.mjs');
   const {randomUUID}=await import('node:crypto');
-  const res=await startLegonautCheckout({size:'5XL',attempt:randomUUID()},{env});
+  const res=await startLegonautCheckout({size:'5XL',attempt:randomUUID()},{env,fetcher:async (url,options)=>{
+    const response=await fetch(url,options);
+    if(url==='https://api.stripe.com/v1/checkout/sessions'&&!response.ok){
+      const raw=await response.clone().json().catch(()=>null);
+      const e=raw?.error;
+      const safe=(x)=>typeof x==='string'&&/^[a-z0-9_\[\].-]{1,125}$/i.test(x)?x:undefined;
+      console.info('SNXL_STRIPE_AUTH_DIAGNOSTIC '+JSON.stringify({status:response.status,type:safe(e?.type),code:safe(e?.code),param:safe(e?.param)}));
+    }
+    return response;
+  }});
   const result=await res.json();
   console.info('SNXL_STRIPE_TEST '+JSON.stringify({status:res.status,testCheckout:typeof result.url==='string',error:result.error}));
 }
