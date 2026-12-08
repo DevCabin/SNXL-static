@@ -66,3 +66,46 @@ test('durable ledger claims the order using Redis SET NX without an expiry',asyn
   assert.equal(await ledger.claim(pending.orderId,'evt_test'),true);
   assert.deepEqual([seen[0],seen[1],seen[3],seen.length],['SET','snxl:legonaut:v1:live:claim:'+pending.orderId,'NX',4]);
 });
+
+function thinFixture(f,patch={}) {
+  const {data:{object:session},livemode}=JSON.parse(f.raw);
+  const ref={type:'checkout.session',id:session.id,url:'/v1/checkout/sessions/'+session.id};
+  const notification={object:'v2.core.event',id:'evt_thin_example',type:'v1.checkout.session.completed',
+    livemode,related_object:ref,...patch};
+  const raw=Buffer.from(JSON.stringify(notification)),t=Math.floor(now/1000);
+  const sig='t='+t+',v1='+createHmac('sha256',secret).update(t+'.').update(raw).digest('hex');
+  return {raw,sig,session,ref};
+}
+test('verified thin notification fetches the exact Stripe session; snapshot replay cannot double-submit',async()=>{
+  const f=fixture(true), t=thinFixture(f);
+  let reads=0, writes=0;
+  f.args.stripeKey='rk_live_example';
+  f.args.fetcher=async(url,req)=>{
+    if(req.method==='GET'){
+      reads++;
+      assert.equal(url,'https://api.stripe.com/v1/checkout/sessions/cs_live_example');
+      assert.equal(req.redirect,'error');
+      assert.equal(req.headers.Authorization,'Bearer rk_live_example');
+      return Response.json(t.session);
+    }
+    assert.equal(url,'https://order.gelatoapis.com/v4/orders');
+    writes++;
+    return Response.json({orderType:'order',id:'gelato-test-id',orderReferenceId:pending.orderId});
+  };
+  assert.equal((await(await deliverPaidLegonaut(t.raw,t.sig,f.args)).json()).state,'submitted');
+  assert.equal((await(await deliverPaidLegonaut(f.raw,f.sig,f.args)).json()).state,'already-claimed');
+  assert.deepEqual([reads,writes],[1,1]);
+});
+test('thin read fails closed and remains retryable; unchecked references and signatures make no API calls',async()=>{
+  const f=fixture(true), t=thinFixture(f);
+  let reads=0;
+  f.args.stripeKey='rk_live_example';
+  f.args.fetcher=async()=>{reads++;return new Response(null,{status:403});};
+  assert.equal((await deliverPaidLegonaut(t.raw,'bad',f.args)).status,400);
+  const bad=thinFixture(f,{related_object:{...t.ref,url:'https://example.com/other'}});
+  assert.equal((await(await deliverPaidLegonaut(bad.raw,bad.sig,f.args)).json()).state,'ignored');
+  assert.equal(reads,0);
+  assert.equal((await deliverPaidLegonaut(t.raw,t.sig,f.args)).status,503);
+  assert.equal((await deliverPaidLegonaut(t.raw,t.sig,f.args)).status,503);
+  assert.equal(reads,2);
+});

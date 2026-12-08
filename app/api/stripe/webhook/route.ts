@@ -35,6 +35,7 @@ export async function POST(request:Request) {
     const raw=Buffer.concat(chunks);
     if(mode==="verify"){
       const event=verifyStripeEvent(raw,signature,secret);
+      if(event?.livemode===true) console.info("stripe-webhook: verified live notification",event.object);
       return new Response(null,{status:event?.livemode===true?204:400,headers:{"Cache-Control":"no-store"}});
     }
     if(!env.SNXL_ORDER_REDIS_REST_URL || !env.SNXL_ORDER_REDIS_REST_TOKEN) return new Response(null,{status:503});
@@ -43,6 +44,7 @@ export async function POST(request:Request) {
     return deliverPaidLegonaut(raw,signature,{mode,environment:env.VERCEL_ENV,
       siteEnabled:env.SNXL_LEGONAUT_LIVE_CHECKOUT==="1",secret,store,
       artwork:async()=>env.SNXL_LEGONAUT_ARTWORK_URL,
+      stripeKey:mode==="live"?env.STRIPE_SECRET_KEY:env.TEST_SECRET_KEY,
       gelatoKey:env.GELATO_API_KEY??env.GELATO_SANDBOX_API_KEY});
   }catch{return new Response(null,{status:503});}
 }
