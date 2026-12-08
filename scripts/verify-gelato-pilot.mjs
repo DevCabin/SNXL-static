@@ -164,6 +164,17 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       const safe=(x)=>typeof x==='string'&&/^[a-z0-9_\[\].-]{1,125}$/i.test(x)?x:undefined;
       console.info('SNXL_STRIPE_AUTH_DIAGNOSTIC '+JSON.stringify({status:response.status,type:safe(e?.type),code:safe(e?.code),param:safe(e?.param)}));
     }
+    if(url==='https://api.stripe.com/v1/checkout/sessions' && response.ok){
+      const data=await response.clone().json().catch(()=>null);
+      const u=(()=>{try{return new URL(data?.url)}catch{return null}})();
+      console.info('SNXL_STRIPE_SHAPE '+JSON.stringify({
+        status:response.status,testMode:data?.livemode===false,
+        testId:typeof data?.id==='string'&&data.id.startsWith('cs_test_'),
+        stripeHost:u?.origin==='https://checkout.stripe.com',
+        pathWithSession:typeof data?.id==='string'&&u?.pathname.split('/').includes(data.id),
+        knownPrefix:u?.pathname.startsWith('/c/pay/')? 'c-pay':u?.pathname.startsWith('/pay/')?'pay':'other'
+      }));
+    }
     return response;
   }});
   const result=await res.json();
