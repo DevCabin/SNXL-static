@@ -132,14 +132,8 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
     const file = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(12000),cache:'no-store'});
     if (!file.ok) { console.info('LEGONAUT_ART_HTTP ' + file.status); throw new Error(); }
     phase = 'artwork byte check';
-    const hash = createHash('sha256');
-    let total = 0;
-    for (const chunk of file.body) {
-      total += chunk.byteLength;
-      if (total > 8 * 1024 * 1024) throw new Error();
-      hash.update(chunk);
-    }
-    if (hash.digest('hex') !== 'e404c7d485a65fa969bc34b6f4a07971ade9564f94f8da2e8de350242f050129') throw new Error();
+    const bytes = Buffer.from(await file.arrayBuffer());
+    if (bytes.length > 8 * 1024 * 1024 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a' || createHash('sha256').update(bytes).digest('hex') !== 'e404c7d485a65fa969bc34b6f4a07971ade9564f94f8da2e8de350242f050129') throw new Error();
     phase = 'Gelato quote';
     const variant = {handle:'legonaut-totally-qualified-for-space',size:'5XL',color:'Black',
       productUid:'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_prm_gsi_5xl_gco_black_gpr_4-0_bella-and-canvas_3001',artworkUrl};
