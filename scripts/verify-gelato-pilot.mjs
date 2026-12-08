@@ -144,3 +144,10 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
     console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({http:response.status,artworkVerified:true,...await response.json()}));
   } catch (error) { console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({error:'Sandbox diagnostic failed',phase,kind:error?.name,code:error?.cause?.code})); }
 }
+
+if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-pilot' &&
+    env.SNXL_CHECKOUT_SMOKE_SHA && env.SNXL_CHECKOUT_SMOKE_SHA === env.VERCEL_GIT_COMMIT_SHA) {
+  const {quoteLegonaut} = await import('../lib/legonaut-gelato.mjs');
+  const reply = await quoteLegonaut('5XL', {env});
+  console.info('LEGONAUT_CHECKOUT_SMOKE ' + JSON.stringify({status:reply.status,...await reply.json()}));
+}
