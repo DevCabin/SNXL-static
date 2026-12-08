@@ -12,3 +12,7 @@ The storefront still uses the existing Formspree flow. In the protected `gelato-
 ## Before a customer can buy
 
 Confirm the payment provider, shipping markets and tax settings. Create an order record and calculate price server-side. Use a verified paid webhook, not a success-page redirect, to authorize fulfillment; guard duplicate deliveries with persistent order state. Attach the approved artwork from private production storage, verify real stock and shipping for the selected destination, and start with a reviewable Gelato draft. Test all of that using sandbox credentials before any production rollout. Do not enable this sandbox quote page in production.
+
+## Optional hosted Stripe sandbox step
+
+Set a Preview-only `STRIPE_SECRET_KEY` that begins with `rk_test_` or `sk_test_`. The protected page then offers a Stripe test checkout after a Gelato quote. `app/api/stripe/legonaut/route.ts` permits only the preview's own origin, and `lib/legonaut-stripe.mjs` enforces sandbox keys, quotes shipping again server-side, passes the selected variant's server price, and only redirects to a test Stripe session. The Stripe return page is informational; it does not assert payment or place a Gelato order. This test uses an Austin shipping example even if another test address is entered in Stripe. Run `node --test test/legonaut*.test.mjs`.
