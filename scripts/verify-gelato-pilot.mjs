@@ -140,7 +140,7 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
     const request = new Request('https://preview.invalid/api/gelato/quote', {
       method:'POST', headers:{Authorization:'Bearer ' + (env.SNXL_QUOTE_TOKEN?.trim() ?? '')},
     });
-    const response = await handlePilotQuote(request,{env:{...env,NODE_ENV:'production',GELATO_PILOT_VARIANT:JSON.stringify(variant)},catalog,destination:'austin'});
+    const response = await handlePilotQuote(request,{env:{...env,NODE_ENV:'production',GELATO_PILOT_ENABLED:'1',GELATO_PILOT_VARIANT:JSON.stringify(variant)},catalog,destination:'austin'});
     console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({http:response.status,artworkVerified:true,...await response.json()}));
   } catch (error) { console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({error:'Sandbox diagnostic failed',phase,kind:error?.name,code:error?.cause?.code})); }
 }
