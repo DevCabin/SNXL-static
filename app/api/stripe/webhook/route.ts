@@ -1,3 +1,4 @@
+import { resolveLegonautArtwork } from "@/lib/legonaut-artwork.mjs";
 import { createLegonautOrderStore } from "@/lib/legonaut-order-store.mjs";
 import { verifyStripeEvent } from "@/lib/legonaut-fulfillment.mjs";
 import { deliverPaidLegonaut } from "@/lib/legonaut-handoff.mjs";
@@ -17,7 +18,7 @@ export async function POST(request:Request) {
   const secret=env.STRIPE_WEBHOOK_SECRET;
   const signature=request.headers.get("stripe-signature");
   if(!signature||signature.length>4096) return new Response(null,{status:400});
-  if(!secret || (mode!=="verify" && (!env.SNXL_ORDER_REDIS_REST_URL || !env.SNXL_ORDER_REDIS_REST_TOKEN || !env.SNXL_LEGONAUT_ARTWORK_URL))){
+  if(!secret || (mode!=="verify" && (!env.SNXL_ORDER_REDIS_REST_URL || !env.SNXL_ORDER_REDIS_REST_TOKEN || !(env.SNXL_LEGONAUT_ARTWORK_PATH || env.SNXL_LEGONAUT_GELATO_DESIGN_ID)))){
     return new Response(null,{status:503});
   }
   const reader=request.body?.getReader();
@@ -42,7 +43,7 @@ export async function POST(request:Request) {
       token:env.SNXL_ORDER_REDIS_REST_TOKEN,mode});
     return deliverPaidLegonaut(raw,signature,{mode,environment:env.VERCEL_ENV,
       siteEnabled:env.SNXL_LEGONAUT_LIVE_CHECKOUT==="1",secret,store,
-      artwork:async()=>env.SNXL_LEGONAUT_ARTWORK_URL,
+      artwork:async()=>resolveLegonautArtwork(env),
       gelatoKey:env.GELATO_API_KEY??env.GELATO_SANDBOX_API_KEY});
   }catch{return new Response(null,{status:503});}
 }

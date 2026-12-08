@@ -21,7 +21,7 @@ function fixture(live=false,payment_status='paid'){
   const store={findPending:async()=>({...pending,sessionId}),claim:async()=>{if(claimed)return false;claimed=true;return true;},
     finish:async(id,result)=>{record=result;}};
   return {raw,sig,record:()=>record,args:{mode:live?'live':'test',siteEnabled:live,environment:live?'production':'preview',
-    now,secret,artwork:async()=>art,store,gelatoKey:'mock-secret',fetcher:async()=>assert.fail('Unexpected provider call')}};
+    now,secret,artwork:async()=>({artworkUrl:art}),store,gelatoKey:'mock-secret',fetcher:async()=>assert.fail('Unexpected provider call')}};
 }
 test('sandbox paid and duplicate events never hit the Gelato write endpoint',async()=>{
   const f=fixture();

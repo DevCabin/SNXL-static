@@ -16,3 +16,9 @@ The live storefront still uses request forms. The webhook code by itself cannot 
 - Automatic mode requires the live-checkout feature flag, configured test/live scopes, a dedicated private Upstash ledger, and durable private artwork delivery. Pending orders have bounded retention; permanent claims and final status do not contain the shipping address. Do not reuse a preview ledger for real checkout.
 - Before enabling: add destination-bound checkout and Stripe tax handling, store pending checkout records, verify real signed delivery, check duplicate and ambiguous outcomes with the actual ledger, connect private printable artwork, and run a dry end-to-end checkout. Then enable automatic fulfillment for the approved product only.
 - References: https://docs.stripe.com/checkout/fulfillment ; https://docs.stripe.com/webhooks/signature ; https://dashboard.gelato.com/docs/orders/v4/create/ ; https://dashboard.gelato.com/docs/orders/v4/search/.
+
+## Approved artwork and sizing
+
+Prefer an owner-reviewed Gelato design ID in SNXL_LEGONAUT_GELATO_DESIGN_ID. If Gelato needs a file instead, store the approved, placement-checked production file in a dedicated private Blob store. Set SNXL_LEGONAUT_ARTWORK_PATH to a versioned print/legonaut/ PNG or PDF with a content hash in the name, and SNXL_ARTWORK_BLOB_HOST to that exact private store host. The runtime creates a fresh GET-only 24-hour link at fulfillment. Do not set a static signed URL.
+
+The original recovered PNG is not proof of 7½-inch placement. Preview the processed Gelato design on the exact black tee (checking size, position, crop and transparency) before enabling live orders. The Image/print-file path explicitly uses contain/meet rather than default crop; it does not force a physical print size by itself.
