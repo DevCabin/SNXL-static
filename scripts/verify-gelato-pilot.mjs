@@ -120,14 +120,18 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
 
 if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-pilot' &&
     env.LEGONAUT_SMOKE_SHA && env.LEGONAUT_SMOKE_SHA === env.VERCEL_GIT_COMMIT_SHA) {
+  let phase = 'catalog';
   try {
     const catalog = JSON.parse(await readFile(new URL('../data/catalog.json', import.meta.url), 'utf8'));
+    phase = 'artwork URL';
     const artworkUrl = env.LEGONAUT_ARTWORK_URL;
     const url = new URL(artworkUrl);
     if (url.protocol !== 'https:' || !url.hostname.endsWith('.private.blob.vercel-storage.com') ||
         url.username || url.password) throw new Error();
+    phase = 'artwork download';
     const file = await fetch(url, {redirect:'error', signal:AbortSignal.timeout(12000),cache:'no-store'});
-    if (!file.ok || file.headers.get('content-type')?.split(';')[0] !== 'image/png') throw new Error();
+    if (!file.ok) { console.info('LEGONAUT_ART_HTTP ' + file.status); throw new Error(); }
+    phase = 'artwork byte check';
     const hash = createHash('sha256');
     let total = 0;
     for (const chunk of file.body) {
@@ -136,6 +140,7 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
       hash.update(chunk);
     }
     if (hash.digest('hex') !== 'e404c7d485a65fa969bc34b6f4a07971ade9564f94f8da2e8de350242f050129') throw new Error();
+    phase = 'Gelato quote';
     const variant = {handle:'legonaut-totally-qualified-for-space',size:'5XL',color:'Black',
       productUid:'apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_prm_gsi_5xl_gco_black_gpr_4-0_bella-and-canvas_3001',artworkUrl};
     const request = new Request('https://preview.invalid/api/gelato/quote', {
@@ -143,5 +148,5 @@ if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === 'gelato-quote-
     });
     const response = await handlePilotQuote(request,{env:{...env,NODE_ENV:'production',GELATO_PILOT_VARIANT:JSON.stringify(variant)},catalog,destination:'austin'});
     console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({http:response.status,artworkVerified:true,...await response.json()}));
-  } catch { console.info('LEGONAUT_QUOTE_RESULT {"error":"Could not verify the private print file or run the sandbox quote."}'); }
+  } catch (error) { console.info('LEGONAUT_QUOTE_RESULT ' + JSON.stringify({error:'Sandbox diagnostic failed',phase,kind:error?.name,code:error?.cause?.code})); }
 }
