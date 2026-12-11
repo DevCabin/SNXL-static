@@ -21,7 +21,8 @@ export default function PrivacyPolicyPage() {
           <strong>What we collect.</strong> When you send a request or contact
           form we receive the information you type: your name, email address,
           the shirt size/color you selected, the product reference, and any
-          notes you add.
+          notes you add. Shirt requests also include the shipping address you
+          provide so we can quote shipping.
         </p>
         <p>
           <strong>How it is handled.</strong> Forms are delivered by Formspree,

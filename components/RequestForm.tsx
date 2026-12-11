@@ -25,9 +25,11 @@ export default function RequestForm({
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const needsShippingAddress = Boolean(productHandle);
+  const [shippingAddress, setShippingAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; shippingAddress?: string }>({});
   const gotcha = useRef<HTMLInputElement>(null);
 
   const sending = status === "sending";
@@ -35,10 +37,13 @@ export default function RequestForm({
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (sending) return;
-    const nextErrors: { name?: string; email?: string } = {};
+    const nextErrors: { name?: string; email?: string; shippingAddress?: string } = {};
     if (!name.trim()) nextErrors.name = "Please tell us your name.";
     if (!/^\S+@\S+\.\S+$/.test(email.trim()))
       nextErrors.email = "Please enter a valid email address.";
+    const address = shippingAddress.trim();
+    if (needsShippingAddress && !address)
+      nextErrors.shippingAddress = "Please enter your shipping address.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -65,6 +70,7 @@ export default function RequestForm({
           product_handle: productHandle,
           variant_sku: sku || "unreconciled-variant",
           displayed_price: displayedPrice,
+          ...(needsShippingAddress ? { shipping_address: address } : {}),
           message: notes.trim(),
         }),
       });
@@ -131,6 +137,32 @@ export default function RequestForm({
           )}
         </div>
       </div>
+      {needsShippingAddress && (
+        <div className="mt-4">
+          <label htmlFor="req-shipping-address" className="text-xs font-bold uppercase tracking-widest">
+            Shipping address *
+          </label>
+          <textarea
+            id="req-shipping-address"
+            name="shipping_address"
+            rows={3}
+            maxLength={500}
+            className={`${inputCls} mt-1`}
+            value={shippingAddress}
+            onChange={e => setShippingAddress(e.target.value)}
+            autoComplete="shipping street-address"
+            required
+            aria-invalid={Boolean(errors.shippingAddress)}
+            aria-describedby={errors.shippingAddress ? "req-shipping-help req-shipping-err" : "req-shipping-help"}
+          />
+          <p id="req-shipping-help" className="mt-1 text-xs text-ink/70">
+            Include street and unit, city, state or region, postal code, and country. We use this to quote shipping.
+          </p>
+          {errors.shippingAddress && (
+            <p id="req-shipping-err" role="alert" className="mt-1 text-xs text-brandred">{errors.shippingAddress}</p>
+          )}
+        </div>
+      )}
       <div className="mt-4">
         <label htmlFor="req-notes" className="text-xs font-bold uppercase tracking-widest">
           Notes (optional)
