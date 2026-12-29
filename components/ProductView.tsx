@@ -41,13 +41,14 @@ export default function ProductView({ product }: { product: Product }) {
   const sku = bestMatchSku(product, size, color);
 
   return (
-    <div>
+    <div className="min-w-0">
+      <p className="eyebrow mb-3 text-deepred">Nerd shop · Shirt request</p>
       <h1 className="font-display text-2xl uppercase leading-tight tracking-tight sm:text-3xl">
         {product.title}
       </h1>
-      <p className="mt-3 text-lg font-bold">
+      <p className="mt-4 text-2xl font-bold">
         {price !== null ? formatPrice(price) : formatPrice(product.fromPrice)}
-        <span className="ml-2 text-xs font-normal uppercase tracking-wider text-ink/60">
+        <span className="mt-1 block text-xs font-normal uppercase tracking-wider text-ink/70">
           shirt only — shipping &amp; taxes not included
         </span>
       </p>
@@ -65,8 +66,9 @@ export default function ProductView({ product }: { product: Product }) {
         />
       </div>
 
-      <div className="mt-8 border border-ink/15 bg-white p-5">
-        <p className="text-sm leading-6 text-ink/80">{REQUEST_COPY.intro}</p>
+      <div className="mt-8 rounded-lg border border-ink/15 bg-white p-5 sm:p-6">
+        <h2 className="font-display text-lg uppercase">Request this design</h2>
+        <p className="mt-2 text-sm leading-6 text-ink/80">{REQUEST_COPY.intro}</p>
         <div className="mt-4">
           <RequestForm
             productTitle={product.title}

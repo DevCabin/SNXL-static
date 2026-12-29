@@ -12,9 +12,9 @@ export default function Header() {
   const current = pathname;
 
   return (
-    <header className="bg-charcoal text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex items-center justify-between py-4 md:justify-center md:py-6">
+    <header className="border-b border-panel bg-space text-cream">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:flex md:items-center md:justify-between md:gap-5">
+        <div className="flex items-center justify-between py-4 md:py-5">
           <Logo className="text-2xl md:text-3xl" />
           <button
             type="button"
@@ -29,13 +29,14 @@ export default function Header() {
             </svg>
           </button>
         </div>
-        <nav aria-label="Main" className="hidden md:block pb-4">
-          <ul className="flex flex-wrap justify-center gap-x-7 gap-y-2">
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {NAV_LINKS.map(l => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className={`text-xs uppercase tracking-widest hover:text-lime ${current === l.href ? "underline underline-offset-8" : ""}`}
+                  aria-current={current === l.href ? "page" : undefined}
+                  className={`font-mono text-xs font-bold uppercase tracking-wider hover:text-lime ${current === l.href ? "text-lime underline underline-offset-8" : ""}`}
                 >
                   {l.label}
                 </Link>
@@ -51,7 +52,8 @@ export default function Header() {
                   <Link
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="text-sm uppercase tracking-widest hover:text-lime"
+                    aria-current={current === l.href ? "page" : undefined}
+                    className="block py-2 font-mono text-sm uppercase tracking-widest hover:text-lime"
                   >
                     {l.label}
                   </Link>

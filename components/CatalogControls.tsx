@@ -56,7 +56,7 @@ export default function CatalogControls({
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder="Search designs…"
-            className="w-full border border-ink/30 bg-white px-3 py-2 text-sm placeholder:text-ink/40"
+            className="w-full rounded border border-ink/40 bg-white px-3 py-3 text-sm placeholder:text-ink/40"
           />
         </div>
         <p className="text-xs uppercase tracking-wider text-ink/60" aria-live="polite">
@@ -68,7 +68,7 @@ export default function CatalogControls({
           type="button"
           onClick={() => chooseTag("")}
           aria-pressed={!tag}
-          className={`px-3 py-1 text-xs uppercase tracking-wider border ${!tag ? "bg-ink text-white border-ink" : "border-ink/30 bg-white hover:border-ink"}`}
+          className={`min-h-10 rounded px-3 py-2 font-mono text-xs uppercase tracking-wider border ${!tag ? "bg-lime text-ink border-ink" : "border-ink/30 bg-white hover:border-ink"}`}
         >
           All
         </button>
@@ -78,7 +78,7 @@ export default function CatalogControls({
             type="button"
             onClick={() => chooseTag(t.tag)}
             aria-pressed={tag === t.tag}
-            className={`px-3 py-1 text-xs uppercase tracking-wider border ${tag === t.tag ? "bg-ink text-white border-ink" : "border-ink/30 bg-white hover:border-ink"}`}
+            className={`min-h-10 rounded px-3 py-2 font-mono text-xs uppercase tracking-wider border ${tag === t.tag ? "bg-lime text-ink border-ink" : "border-ink/30 bg-white hover:border-ink"}`}
           >
             {t.tag} ({t.count})
           </button>

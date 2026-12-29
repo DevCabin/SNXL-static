@@ -17,10 +17,10 @@ export default function ProductCard({ product }: { product: Product }) {
     <li>
       <Link
         href={product.urlPath}
-        className="group block"
+        className="group block h-full overflow-hidden rounded-lg border border-ink/15 bg-white transition-shadow hover:shadow-md"
         aria-label={`${product.title}, from ${formatPrice(FROM_PRICE)}`}
       >
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-white border-b border-ink/10">
           {img ? (
             <Image
               src={img.url}
@@ -28,7 +28,7 @@ export default function ProductCard({ product }: { product: Product }) {
               width={img.width}
               height={img.height}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-full w-full object-contain p-3 transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
               loading="lazy"
             />
           ) : (
@@ -37,10 +37,10 @@ export default function ProductCard({ product }: { product: Product }) {
             </div>
           )}
         </div>
-        <h3 className="mt-3 text-center text-xs font-bold uppercase leading-5 tracking-wide group-hover:underline">
+        <h3 className="px-3 pt-4 text-sm font-bold leading-5 group-hover:underline">
           {product.title}
         </h3>
-        <p className="mt-1 text-center text-sm text-ink/70">
+        <p className="px-3 pb-4 pt-2 font-mono text-xs font-bold text-ink/70">
           From {formatPrice(FROM_PRICE)}
         </p>
       </Link>

@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f7f8f8;
+  --color-bg: #fff8e9;
+  --color-cream: #fff8e9;
   --color-ink: #1f2328;
+  --color-space: #14171d;
   --color-charcoal: #262a31;
   --color-lime: #a6d40e;
   --color-lime-dark: #8fb80c;
   --color-brandred: #e8112d;
+  --color-deepred: #b80e27;
+  --color-cyan: #72ddf7;
+  --color-silver: #b5bdc9;
+  --color-panel: #55606d;
 }
 
 @theme inline {
@@ -16,14 +22,35 @@
 
 @layer base {
   body {
-    @apply bg-bg text-ink font-mono antialiased;
+    @apply bg-bg text-ink font-sans antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-lime);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-deepred);
+    outline-offset: 4px;
+  }
+  .bg-space :focus-visible, .bg-charcoal :focus-visible {
+    outline-color: var(--color-cyan);
   }
   ::selection {
     background: var(--color-lime);
     color: var(--color-ink);
   }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-xs font-bold uppercase tracking-widest;
+  }
+  .arcade-button {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded px-5 py-3 text-center font-mono text-sm font-bold uppercase tracking-wider transition-colors;
+  }
+  .challenge-sky {
+    background-image: radial-gradient(circle at 13% 16%, #ffffff22 1px, transparent 1.4px), radial-gradient(circle at 76% 62%, #ffffff1c 1px, transparent 1.5px);
+    background-size: 47px 47px, 73px 73px;
+  }
+  .mission-card { box-shadow: 7px 7px 0 #0008; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

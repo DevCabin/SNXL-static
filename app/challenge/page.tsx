@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import Container from "@/components/ui/Container";
+import QuizPlayer from "@/components/trivia/QuizPlayer";
+
+export const metadata: Metadata = {
+  title: "Weekly Nerd Challenge — Practice",
+  description: "Try five Star Trek and Star Wars trivia questions in ShirtNerdXL's free practice round.",
+  robots: { index: false, follow: true },
+};
+
+export default function ChallengePage() {
+  return <section className="challenge-sky bg-space text-cream">
+    <Container className="relative max-w-3xl py-10 md:py-16">
+      <p className="eyebrow text-lime">ShirtNerdXL · Practice round 001</p>
+      <h1 className="mt-3 font-display text-3xl uppercase tracking-tight sm:text-5xl">The Nerd Challenge</h1>
+      <p className="mb-8 mt-3 leading-relaxed text-silver">Five questions. No timer. No prizes or official entries in this practice preview.</p>
+      <QuizPlayer />
+    </Container>
+  </section>;
+}

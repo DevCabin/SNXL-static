@@ -16,7 +16,7 @@ export default function Gallery({
   if (!active) return null;
   return (
     <div>
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-ink/15 bg-white">
         <Image
           key={active.url}
           src={active.url}
@@ -37,7 +37,7 @@ export default function Gallery({
                 onClick={() => setIdx(i)}
                 aria-label={`View image ${i + 1} of ${images.length}`}
                 aria-current={i === idx}
-                className={`block border-2 bg-white ${i === idx ? "border-ink" : "border-transparent hover:border-ink/40"}`}
+                className={`block rounded border-2 bg-white ${i === idx ? "border-ink" : "border-transparent hover:border-ink/40"}`}
               >
                 <Image
                   src={im.url}

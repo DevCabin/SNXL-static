@@ -37,7 +37,7 @@ export default async function ProductPage({
     <>
       <Container className="py-10 md:py-14">
         <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-wider text-ink/60">
-          <ol className="flex gap-2">
+          <ol className="flex flex-wrap gap-2">
             <li><a href="/" className="hover:underline">Home</a></li>
             <li aria-hidden="true">/</li>
             <li><a href="/designs" className="hover:underline">Designs</a></li>
@@ -49,7 +49,7 @@ export default async function ProductPage({
           <Gallery images={product.gallery} title={product.title} />
           <ProductView product={product} />
         </div>
-        <section className="mt-14 max-w-3xl">
+        <section className="mt-14 max-w-3xl rounded-lg border border-ink/15 bg-white p-5 sm:p-8">
           <SectionTitle className="text-xl sm:text-2xl">About this design</SectionTitle>
           <div
             className="prose-sm mt-4 space-y-3 text-sm leading-7 text-ink/80 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:font-display [&_h2]:uppercase [&_h3]:font-display [&_h3]:uppercase [&_li]:ml-5 [&_li]:list-disc"
@@ -58,7 +58,7 @@ export default async function ProductPage({
         </section>
       </Container>
       {related.length > 0 && (
-        <section className="border-t border-ink/10 py-12">
+        <section className="border-t border-ink/15 bg-white py-12">
           <Container>
             <SectionTitle className="text-xl sm:text-2xl">Related products</SectionTitle>
             <div className="mt-6">

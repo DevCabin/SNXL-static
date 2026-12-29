@@ -6,7 +6,7 @@ import { FORMSPREE_ENDPOINT, REQUEST_COPY } from "@/data/config";
 type Status = "idle" | "sending" | "success" | "error";
 
 const inputCls =
-  "w-full border border-ink/30 bg-white px-3 py-2 text-sm placeholder:text-ink/40";
+  "w-full rounded border border-ink/40 bg-white px-3 py-3 text-sm placeholder:text-ink/40";
 
 export default function RequestForm({
   productTitle = "",
@@ -86,7 +86,7 @@ export default function RequestForm({
 
   if (status === "success") {
     return (
-      <p role="status" className="border border-lime bg-lime/20 px-4 py-3 text-sm font-bold">
+      <p role="status" className="rounded border border-lime bg-lime/20 px-4 py-3 text-sm font-bold">
         {REQUEST_COPY.success}
       </p>
     );
@@ -110,7 +110,7 @@ export default function RequestForm({
             autoComplete="name"
           />
           {errors.name && (
-            <p id="req-name-err" className="mt-1 text-xs text-brandred">
+            <p id="req-name-err" className="mt-1 text-xs text-deepred">
               {errors.name}
             </p>
           )}
@@ -131,7 +131,7 @@ export default function RequestForm({
             autoComplete="email"
           />
           {errors.email && (
-            <p id="req-email-err" className="mt-1 text-xs text-brandred">
+            <p id="req-email-err" className="mt-1 text-xs text-deepred">
               {errors.email}
             </p>
           )}
@@ -159,7 +159,7 @@ export default function RequestForm({
             Include street and unit, city, state or region, postal code, and country. We use this to quote shipping.
           </p>
           {errors.shippingAddress && (
-            <p id="req-shipping-err" role="alert" className="mt-1 text-xs text-brandred">{errors.shippingAddress}</p>
+            <p id="req-shipping-err" role="alert" className="mt-1 text-xs text-deepred">{errors.shippingAddress}</p>
           )}
         </div>
       )}
@@ -189,7 +189,7 @@ export default function RequestForm({
         <button
           type="submit"
           disabled={sending}
-          className="bg-lime px-6 py-3 font-mono text-sm font-bold uppercase tracking-wider text-ink transition-colors hover:bg-lime-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded bg-lime px-6 py-3 font-mono text-sm font-bold uppercase tracking-wider text-ink transition-colors hover:bg-lime-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {sending ? "Sending…" : REQUEST_COPY.button}
         </button>
