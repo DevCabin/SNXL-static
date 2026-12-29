@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Product } from "@/lib/types";
-import { SUPPORTED_SIZES, priceForSize, formatPrice } from "@/lib/pricing";
+import { SUPPORTED_SIZES, priceForSize, formatPrice, formatPriceTiers } from "@/lib/pricing";
 import {
   strictSizes,
   strictColors,
@@ -38,7 +38,7 @@ export default function ProductView({ product }: { product: Product }) {
     }
   }
 
-  const price = priceForSize(size);
+  const price = priceForSize(size, product.standardPrices);
   const sku = bestMatchSku(product, size, color);
 
   return (
@@ -50,11 +50,11 @@ export default function ProductView({ product }: { product: Product }) {
       <p className="mt-4 text-2xl font-bold">
         {price !== null ? formatPrice(price) : formatPrice(product.fromPrice)}
         <span className="mt-1 block text-xs font-normal uppercase tracking-wider text-ink/70">
-          {previewOnly ? "Illustrative catalog price — final price pending" : "shirt only — shipping & taxes not included"}
+          shirt only — shipping &amp; taxes not included
         </span>
       </p>
       <p className="mt-1 text-xs uppercase tracking-wider text-ink/60">
-        L–3XL {formatPrice(24.99)} · 4XL–5XL {formatPrice(26.99)}
+        {formatPriceTiers(product.standardPrices)}
       </p>
 
       <div className="mt-6">
@@ -70,7 +70,7 @@ export default function ProductView({ product }: { product: Product }) {
       {previewOnly ? (
         <div className="mt-8 rounded-lg border border-ink/15 bg-white p-5 sm:p-6">
           <h2 className="font-display text-lg uppercase">Coming soon</h2>
-          <p className="mt-2 text-sm leading-6 text-ink/80">This is a new design preview. Shirt requests will open after we confirm the garment, print, prices, and fulfillment. No orders or contact details are collected for this design yet.</p>
+          <p className="mt-2 text-sm leading-6 text-ink/80">This is a new design preview. Shirt requests will open after we confirm the garment, print and fulfillment. No orders or contact details are collected for this design yet.</p>
         </div>
       ) : (
       <div className="mt-8 rounded-lg border border-ink/15 bg-white p-5 sm:p-6">

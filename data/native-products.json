@@ -8,7 +8,7 @@
       "geek",
       "space"
     ],
-    "descriptionHtmlSafe": "<p>Good adventures start with two words: <strong>BOLDLY GO.</strong> This retro space-inspired graphic pairs gold, blue and red stripes with bold cutout lettering and a scattering of cream-colored stars. Against a black shirt, the design lets the fabric show through the words for a clean, classic look.</p><p>Made for space nerds, vintage sci-fi fans and anyone who would rather spend the weekend exploring the galaxy. No uniform required.</p><ul><li>Black graphic tee pictured</li><li>Request preferences in sizes L–5XL</li><li>Original ShirtNerdXL artwork</li></ul><p>Product and lifestyle images are illustrative mockups. Garment, print placement, availability, shipping and final pricing will be confirmed before orders open.</p>",
+    "descriptionHtmlSafe": "<p>Good adventures start with two words: <strong>BOLDLY GO.</strong> This retro space-inspired graphic pairs gold, blue and red stripes with bold cutout lettering and a scattering of cream-colored stars. Against a black shirt, the design lets the fabric show through the words for a clean, classic look.</p><p>Made for space nerds, vintage sci-fi fans and anyone who would rather spend the weekend exploring the galaxy. No uniform required.</p><ul><li>Black graphic tee pictured</li><li>Request preferences in sizes L–5XL</li><li>Original ShirtNerdXL artwork</li></ul><p>Product and lifestyle images are illustrative mockups. Garment, print placement, availability and shipping will be confirmed before orders open.</p>",
     "gallery": [
       {
         "url": "/products/boldly-go-retro-cosmic-stripes-tee/product.webp",
@@ -53,9 +53,9 @@
       "L": 24.99,
       "XL": 24.99,
       "2XL": 24.99,
-      "3XL": 24.99,
-      "4XL": 26.99,
-      "5XL": 26.99
+      "3XL": 26.99,
+      "4XL": 28.99,
+      "5XL": 28.99
     },
     "gelatoProductId": null,
     "previewOnly": true

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { formatPrice, FROM_PRICE } from "@/lib/pricing";
+import { formatPrice } from "@/lib/pricing";
 
 export default function ProductCard({ product }: { product: Product }) {
   // Get the image to display - prefer primaryImage, fallback to first gallery image
@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <Link
         href={product.urlPath}
         className="group block h-full overflow-hidden rounded-lg border border-ink/15 bg-white transition-shadow hover:shadow-md"
-        aria-label={product.previewOnly ? `${product.title}, design preview` : `${product.title}, from ${formatPrice(FROM_PRICE)}`}
+        aria-label={product.previewOnly ? `${product.title}, design preview, from ${formatPrice(product.fromPrice)}` : `${product.title}, from ${formatPrice(product.fromPrice)}`}
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-white border-b border-ink/10">
           {img ? (
@@ -41,7 +41,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.title}
         </h3>
         <p className="px-3 pb-4 pt-2 font-mono text-xs font-bold text-ink/70">
-          {product.previewOnly ? "Preview · Price pending" : `From ${formatPrice(FROM_PRICE)}`}
+          {product.previewOnly ? `Preview · From ${formatPrice(product.fromPrice)}` : `From ${formatPrice(product.fromPrice)}`}
         </p>
       </Link>
     </li>
