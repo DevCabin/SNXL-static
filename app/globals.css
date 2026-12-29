@@ -45,8 +45,8 @@
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded px-5 py-3 text-center font-mono text-sm font-bold uppercase tracking-wider transition-colors;
   }
   .challenge-sky {
-    background-image: radial-gradient(circle at 13% 16%, #ffffff22 1px, transparent 1.4px), radial-gradient(circle at 76% 62%, #ffffff1c 1px, transparent 1.5px);
-    background-size: 47px 47px, 73px 73px;
+    background-color: var(--color-space);
+    background-image: none;
   }
   .mission-card { box-shadow: 7px 7px 0 #0008; }
 }
