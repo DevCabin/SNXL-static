@@ -20,7 +20,7 @@ export async function generateMetadata({
   const { handle } = await params;
   const product = getByHandle(handle);
   if (!product) return { title: "Design not found" };
-  return productMetadata(product);
+  return { ...productMetadata(product), ...(product.previewOnly ? { robots: { index: false, follow: false } } : {}) };
 }
 
 export default async function ProductPage({
@@ -46,7 +46,10 @@ export default async function ProductPage({
           </ol>
         </nav>
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <Gallery images={product.gallery} title={product.title} />
+          <div className="min-w-0">
+            <Gallery images={product.gallery} title={product.title} />
+            {product.previewOnly && <p className="mt-2 text-xs leading-relaxed text-ink/70">Illustrative product and lifestyle mockups; final print placement and fit may vary.</p>}
+          </div>
           <ProductView product={product} />
         </div>
         <section className="mt-14 max-w-3xl rounded-lg border border-ink/15 bg-white p-5 sm:p-8">

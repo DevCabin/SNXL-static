@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <Link
         href={product.urlPath}
         className="group block h-full overflow-hidden rounded-lg border border-ink/15 bg-white transition-shadow hover:shadow-md"
-        aria-label={`${product.title}, from ${formatPrice(FROM_PRICE)}`}
+        aria-label={product.previewOnly ? `${product.title}, design preview` : `${product.title}, from ${formatPrice(FROM_PRICE)}`}
       >
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-white border-b border-ink/10">
           {img ? (
@@ -41,7 +41,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.title}
         </h3>
         <p className="px-3 pb-4 pt-2 font-mono text-xs font-bold text-ink/70">
-          From {formatPrice(FROM_PRICE)}
+          {product.previewOnly ? "Preview · Price pending" : `From ${formatPrice(FROM_PRICE)}`}
         </p>
       </Link>
     </li>

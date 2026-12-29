@@ -1,0 +1,63 @@
+[
+  {
+    "handle": "boldly-go-retro-cosmic-stripes-tee",
+    "title": "BOLDLY GO – Retro Cosmic Stripes Graphic Tee",
+    "urlPath": "/products/boldly-go-retro-cosmic-stripes-tee",
+    "tags": [
+      "sci-fi",
+      "geek",
+      "space"
+    ],
+    "descriptionHtmlSafe": "<p>Good adventures start with two words: <strong>BOLDLY GO.</strong> This retro space-inspired graphic pairs gold, blue and red stripes with bold cutout lettering and a scattering of cream-colored stars. Against a black shirt, the design lets the fabric show through the words for a clean, classic look.</p><p>Made for space nerds, vintage sci-fi fans and anyone who would rather spend the weekend exploring the galaxy. No uniform required.</p><ul><li>Black graphic tee pictured</li><li>Request preferences in sizes L–5XL</li><li>Original ShirtNerdXL artwork</li></ul><p>Product and lifestyle images are illustrative mockups. Garment, print placement, availability, shipping and final pricing will be confirmed before orders open.</p>",
+    "gallery": [
+      {
+        "url": "/products/boldly-go-retro-cosmic-stripes-tee/product.webp",
+        "alt": "Front mockup of black BOLDLY GO graphic tee with gold, blue and red cosmic stripes and cream stars",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "url": "/products/boldly-go-retro-cosmic-stripes-tee/lifestyle-record-shop.webp",
+        "alt": "Lifestyle mockup of a plus-size man wearing the BOLDLY GO black shirt in a record shop",
+        "width": 1122,
+        "height": 1402
+      },
+      {
+        "url": "/products/boldly-go-retro-cosmic-stripes-tee/lifestyle-planetarium.webp",
+        "alt": "Lifestyle mockup of a plus-size man wearing the BOLDLY GO black graphic tee outside a science museum",
+        "width": 1122,
+        "height": 1402
+      },
+      {
+        "url": "/products/boldly-go-retro-cosmic-stripes-tee/lifestyle-arcade.webp",
+        "alt": "Lifestyle mockup of an older plus-size man wearing the BOLDLY GO black tee in a retro arcade room",
+        "width": 1122,
+        "height": 1402
+      }
+    ],
+    "primaryImage": {
+      "url": "/products/boldly-go-retro-cosmic-stripes-tee/product.webp",
+      "alt": "Front mockup of black BOLDLY GO graphic tee with gold, blue and red cosmic stripes and cream stars",
+      "width": 1254,
+      "height": 1254
+    },
+    "knownCombos": [],
+    "unknownVariantCount": 0,
+    "colorsKnown": [
+      "Black"
+    ],
+    "sizesKnown": [],
+    "selectionMode": "preference",
+    "fromPrice": 24.99,
+    "standardPrices": {
+      "L": 24.99,
+      "XL": 24.99,
+      "2XL": 24.99,
+      "3XL": 24.99,
+      "4XL": 26.99,
+      "5XL": 26.99
+    },
+    "gelatoProductId": null,
+    "previewOnly": true
+  }
+]

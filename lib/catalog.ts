@@ -1,8 +1,18 @@
 import type { Catalog, Product } from "./types";
 import raw from "@/data/catalog.json";
+import nativeProducts from "@/data/native-products.json";
 import { FEATURED_HANDLES } from "@/data/config";
 
-const catalog = raw as unknown as Catalog;
+const importedCatalog = raw as unknown as Catalog;
+const native = (nativeProducts as Product[]).filter(
+  product => !product.previewOnly || process.env.VERCEL_ENV !== "production"
+);
+// Native designs are a separate source so regeneration of the legacy import
+// cannot erase them. Drafts appear in local/preview builds, not production.
+const catalog: Catalog = {
+  ...importedCatalog,
+  products: [...native, ...importedCatalog.products],
+};
 
 export function getCatalog(): Catalog {
   return catalog;

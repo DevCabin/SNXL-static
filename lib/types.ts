@@ -29,6 +29,8 @@ export type Product = {
   fromPrice: number;
   standardPrices: Record<string, number>;
   gelatoProductId: string | null;
+  /** New designs stay private until price and fulfillment are confirmed. */
+  previewOnly?: boolean;
 };
 
 export type Catalog = {

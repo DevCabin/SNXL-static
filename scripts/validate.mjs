@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data', 'catalog.json'), 'utf8'));
-const products = catalog.products;
+const nativeProducts = JSON.parse(fs.readFileSync(path.join(root, 'data', 'native-products.json'), 'utf8'));
+const native = nativeProducts.filter(p => !p.previewOnly || process.env.VERCEL_ENV !== 'production');
+const products = [...native, ...catalog.products];
 const SUPPORTED = catalog.supportedSizes;
 const EXPECTED_PRICES = { L: 24.99, XL: 24.99, '2XL': 24.99, '3XL': 24.99, '4XL': 26.99, '5XL': 26.99 };
 
@@ -21,7 +23,7 @@ function gate(name, ok, detail = '') {
 }
 
 // (a) product count (53 original + 26 imported 2026-11)
-gate('a: 79 products (53 original + 26 imported)', products.length === 79, `got ${products.length}`);
+gate('a: 79 existing products plus native additions; unique handles', catalog.products.length === 79 && new Set(products.map(p => p.handle)).size === products.length, `got ${catalog.products.length} existing + ${native.length} native = ${products.length}`);
 
 // (b) every primary + gallery image file exists
 let missing = [];
