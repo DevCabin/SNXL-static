@@ -25,6 +25,7 @@ export const FOOTER_LINKS = [
 export const FEATURED_HANDLES = [
   "boldly-go-retro-cosmic-stripes-tee",
   "thats-no-moon-sci-fi-crossover-tee",
+  "skywalker-family-portrait-tee",
   "id-rather-die-than-drink-decaf",
   "embrace-the-chaos-kitty-branded-tee-up-to-5xl",
   "support-squad-orange-controller-gamer-tee",
