@@ -59,5 +59,66 @@
     },
     "gelatoProductId": null,
     "previewOnly": true
+  },
+  {
+    "handle": "thats-no-moon-sci-fi-crossover-tee",
+    "title": "That’s No Moon – Sci-Fi Crossover Graphic Tee",
+    "urlPath": "/products/thats-no-moon-sci-fi-crossover-tee",
+    "tags": [
+      "sci-fi",
+      "geek",
+      "space"
+    ],
+    "descriptionHtmlSafe": "<p><strong>Two universes. One very unexpected encounter.</strong> A familiar cockpit scene takes a left turn into another galaxy in this two-panel sci-fi comic. The surprise starship reveal and bold THAT’S NO MOON caption make the punchline unmistakable.</p><p>For space nerds who never saw the point in choosing sides. If you get the joke, you’re our kind of nerd.</p><ul><li>Black graphic tee pictured</li><li>Size preferences in L–5XL</li><li>Two-panel illustrated crossover design</li></ul><p>Product and lifestyle images are illustrative mockups. Garment, print placement, availability and shipping will be confirmed before orders open.</p>",
+    "gallery": [
+      {
+        "url": "/products/thats-no-moon-sci-fi-crossover-tee/product.webp",
+        "alt": "Front mockup of black That’s No Moon graphic tee with a two-panel sci-fi comic and bold white caption",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "url": "/products/thats-no-moon-sci-fi-crossover-tee/lifestyle-comic.webp",
+        "alt": "Lifestyle mockup of a plus-size man wearing the That’s No Moon black graphic tee at a comic book convention",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "url": "/products/thats-no-moon-sci-fi-crossover-tee/lifestyle-collector.webp",
+        "alt": "Lifestyle mockup of a plus-size man wearing the That’s No Moon black graphic tee in a vintage sci-fi collection room",
+        "width": 1254,
+        "height": 1254
+      },
+      {
+        "url": "/products/thats-no-moon-sci-fi-crossover-tee/lifestyle-cinema.webp",
+        "alt": "Lifestyle mockup of an older plus-size man wearing the That’s No Moon black graphic tee in a retro cinema lobby",
+        "width": 1254,
+        "height": 1254
+      }
+    ],
+    "primaryImage": {
+      "url": "/products/thats-no-moon-sci-fi-crossover-tee/product.webp",
+      "alt": "Front mockup of black That’s No Moon graphic tee with a two-panel sci-fi comic and bold white caption",
+      "width": 1254,
+      "height": 1254
+    },
+    "knownCombos": [],
+    "unknownVariantCount": 0,
+    "colorsKnown": [
+      "Black"
+    ],
+    "sizesKnown": [],
+    "selectionMode": "preference",
+    "fromPrice": 24.99,
+    "standardPrices": {
+      "L": 24.99,
+      "XL": 24.99,
+      "2XL": 24.99,
+      "3XL": 26.99,
+      "4XL": 28.99,
+      "5XL": 28.99
+    },
+    "gelatoProductId": null,
+    "previewOnly": true
   }
 ]
