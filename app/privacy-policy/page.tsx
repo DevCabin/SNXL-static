@@ -30,10 +30,9 @@ export default function PrivacyPolicyPage() {
           your request. We do not sell your information or use it for automated marketing.
         </p>
         <p>
-          <strong>Trivia sign-in (private preview).</strong> If you choose to sign in with Google
-          for the trivia test, Google and our authentication provider Neon process your
-          account identity, name and email address to create a session. No contest entry
-          is submitted during this test. The private timed round stores your authentication account ID, selected answers, timestamps, score and total time to enforce one attempt and calculate your test rank. We show only your own score, time and rank. We do not request permission to read your
+          <strong>Trivia sign-in and entries.</strong> If you choose to sign in with Google
+          for trivia, Google and our authentication provider Neon process your
+          account identity, name and email address to create a session. Sign-in alone does not enter a contest. Practice previews do not award prizes. When an official timed round opens, the game stores your authentication account ID, selected answers, timestamps, score and total time to enforce one attempt and calculate rank. The owner uses account email and results to administer the competition and contact eligible winners. We do not publish participant email addresses or send trivia answers to analytics. We do not request permission to read your
           Gmail, Drive, or other Google account contents. Signing in does not subscribe
           you to marketing emails.
         </p>
@@ -58,7 +57,7 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>Retention.</strong> Request and contact emails are kept only
           as long as needed to answer and fulfil your request — up to 24
-          months — and then deleted.
+          months — and then deleted. We keep trivia account and entry records as needed to administer the service, prevent duplicate entries, resolve prize claims and respond to deletion requests.
         </p>
         <p>
           <strong>Your choices.</strong> You can ask what we hold about you or

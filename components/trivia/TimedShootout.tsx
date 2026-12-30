@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoundAction, RoundState } from "@/lib/trivia/types";
 
-export default function TimedShootout({roundId}:{roundId:string}) {
+export default function TimedShootout({roundId,isPreview=true}:{roundId:string;isPreview?:boolean}) {
   const [round, setRound] = useState<RoundState | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -75,18 +75,18 @@ export default function TimedShootout({roundId}:{roundId:string}) {
     {error && <div role="alert" className="rounded border border-red/50 p-3 text-cream">
       <p>{error}</p><button type="button" disabled={busy} className="mt-2 font-bold text-lime underline" onClick={() => void request({ action: "status" })}>Reconnect</button>
     </div>}
-    {!round && !error && <p role="status">Connecting to the private round…</p>}
+    {!round && !error && <p role="status">Connecting to the round…</p>}
     {round?.status === "ready" && <>
       <h2 className="font-display text-2xl uppercase">Ready to play?</h2>
       <ul className="list-disc space-y-2 pl-5 text-silver">
         <li>Five randomly ordered questions, with shuffled choices.</li>
         <li>You have up to 12 seconds per question. Answers and timeouts advance the round.</li>
-        <li>One attempt for this test round. Refreshing or leaving does not stop the clock.</li>
-        <li>Highest score ranks first; earliest server-recorded finish breaks ties. Timeouts count as 12 seconds. Exact timestamp ties share rank in this preview.</li>
+        <li>One attempt for this round. Refreshing or leaving does not stop the clock.</li>
+        <li>Highest score ranks first; earliest server-recorded finish breaks ties. Timeouts count as 12 seconds. Exact timestamp ties share rank and require review.</li>
       </ul>
       <button type="button" onClick={() => void request({ action: "start" })} disabled={busy || Boolean(error)} className="w-full rounded bg-lime px-6 py-4 text-lg font-bold text-ink disabled:opacity-60">{busy ? "Starting…" : "Start my timed attempt"}</button>
     </>}
-    {round?.status === "closed" && <p role="status">This private round is not accepting entries right now. You can still play the free practice quiz.</p>}
+    {round?.status === "closed" && <p role="status">This round is not accepting entries right now. You can still play the free practice quiz.</p>}
     {round?.status === "playing" && <>
       <div className="flex items-center justify-between gap-3">
         <span className="font-bold uppercase tracking-wide text-silver">Question {round.position} of 5</span>
@@ -108,8 +108,8 @@ export default function TimedShootout({roundId}:{roundId:string}) {
         <div className="rounded border border-panel bg-space p-4"><p className="text-sm text-silver">Score</p><p className="font-display text-3xl">{round.score}/5</p></div>
         <div className="rounded border border-panel bg-space p-4"><p className="text-sm text-silver">Total time</p><p className="font-display text-3xl">{(round.elapsedMs / 1000).toFixed(3)}s</p></div>
       </div>
-      <p className="font-bold">Current test rank: #{round.rank} of {round.completed} finished {round.completed === 1 ? "attempt" : "attempts"}</p>
-      <p className="text-silver">Your one attempt is saved. There is no replay for this timed test round. This is not an official contest entry and there are no prizes.</p>
+      <p className="font-bold">Current {isPreview?"test ":""}rank: #{round.rank} of {round.completed} finished {round.completed === 1 ? "attempt" : "attempts"}</p>
+      <p className="text-silver">Your one attempt is saved. There is no replay for this timed round. {isPreview?"This is not an official contest entry and there are no prizes.":"Rankings are provisional until the contest closes and eligibility is confirmed."}</p>
     </div>}
   </div>;
 }

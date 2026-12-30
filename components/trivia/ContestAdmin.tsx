@@ -14,7 +14,7 @@ async function call(payload:Record<string,unknown>){
 }
 function complete(q:Question){return !!q.prompt.trim()&&q.correct!==null&&q.options.every(o=>o.trim())&&new Set(q.options.map(o=>o.trim().toLowerCase())).size===4;}
 
-export default function ContestAdmin({products}:{products:{handle:string;title:string}[]}){
+export default function ContestAdmin({products,isPreview=true,canSchedule=true}:{products:{handle:string;title:string}[];isPreview?:boolean;canSchedule?:boolean}){
   const [rounds,setRounds]=useState<AdminRound[]>([]);
   const [view,setView]=useState<"overview"|"editor"|"results">("overview");
   const [draft,setDraft]=useState<Draft>(()=>newDraft());
@@ -34,7 +34,7 @@ export default function ContestAdmin({products}:{products:{handle:string;title:s
   function openNew(){if(dirty&&!window.confirm("Discard unsaved draft changes?"))return;setDraft(newDraft());setDirty(false);setReviewed(false);setGenerated(null);setView("editor");}
   function overview(){if(dirty&&!window.confirm("Discard unsaved draft changes?"))return;setDirty(false);setGenerated(null);setView("overview");void run(list);}
   const save=async()=>{const data=await call({action:"save",draft});setDraft(d=>({...d,id:data.id}));setDirty(false);setNotice("Draft saved privately.");await list();return data.id as string;};
-  const schedule=()=>void run(async()=>{if(!reviewed)return;const id=await save();await call({action:"schedule",id,reviewed:true});setDirty(false);setReviewed(false);setView("overview");await list();setNotice("Private preview round scheduled. The live site is unchanged.");});
+  const schedule=()=>void run(async()=>{if(!reviewed||!canSchedule)return;const id=await save();await call({action:"schedule",id,reviewed:true});setDirty(false);setReviewed(false);setView("overview");await list();setNotice(isPreview?"Private preview round scheduled. The live site is unchanged.":"Official round scheduled.");});
   const resultView=(id:string,page=0)=>void run(async()=>{const d=await call({action:"results",id,page});setResults(d as Results);setView("results");});
   const completed=draft.questions.filter(complete).length;
   const distinct=new Set(draft.questions.map(q=>q.prompt.trim().toLowerCase())).size===draft.questions.length;
@@ -45,6 +45,7 @@ export default function ContestAdmin({products}:{products:{handle:string;title:s
       <button className={view==="editor"?btn:secondary} disabled={busy} onClick={openNew}>+ New round</button>
       {view==="results"&&<span className={btn}>Results</span>}
     </nav>
+    {!canSchedule&&<p role="status" className="rounded border border-lime p-3 text-lime">Launch is locked. You can save and review drafts, but cannot schedule official rounds yet.</p>}
     {error&&<p role="alert" className="rounded border border-red p-3">{error}</p>}
     {notice&&<p role="status" className="rounded border border-lime p-3 text-lime">{notice}</p>}
     {view==="overview"&&<section className="space-y-4">
@@ -58,7 +59,7 @@ export default function ContestAdmin({products}:{products:{handle:string;title:s
           {r.status==="draft"?<button className={btn} disabled={busy} onClick={()=>void run(async()=>{const d=await call({action:"load",id:r.id});setDraft({...d.draft,opens:centralInput(d.draft.opens),closes:centralInput(d.draft.closes)});setDirty(false);setReviewed(false);setGenerated(null);setView("editor");})}>Edit draft</button>:<>
             <button className={btn} disabled={busy} onClick={()=>resultView(r.id)}>View results</button>
             <a className={secondary} href={`/challenge/shootout?round=${encodeURIComponent(r.id)}`}>Player preview</a>
-            {r.status==="scheduled"&&<button className={secondary} disabled={busy} onClick={()=>{if(window.confirm("Return this unopened preview round to draft?"))void run(async()=>{await call({action:"unschedule",id:r.id});await list();setNotice("Round returned to draft.");});}}>Return to draft</button>}
+            {r.status==="scheduled"&&<button className={secondary} disabled={busy} onClick={()=>{if(window.confirm("Return this unopened round to draft?"))void run(async()=>{await call({action:"unschedule",id:r.id});await list();setNotice("Round returned to draft.");});}}>Return to draft</button>}
           </>}
         </div>
       </article>)}
@@ -67,7 +68,7 @@ export default function ContestAdmin({products}:{products:{handle:string;title:s
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl uppercase">{draft.id?"Edit draft":"New weekly round"}</h2><span className="text-sm text-silver">{dirty?"Unsaved changes":"Private draft"}</span></div>
       <div className="grid gap-4 rounded-lg border border-panel bg-charcoal p-5 sm:grid-cols-2">
         <label className="space-y-1 sm:col-span-2"><span>Round title</span><input className={field} value={draft.title} maxLength={160} onChange={e=>edit({title:e.target.value})} placeholder="e.g. Team Trek vs Team Wars"/></label>
-        <label className="space-y-1 sm:col-span-2"><span>Featured prize shirt (preview only)</span><select className={field} value={draft.prize} onChange={e=>edit({prize:e.target.value})}><option value="">Choose a shirt</option>{products.map(p=><option key={p.handle} value={p.handle}>{p.title}</option>)}</select></label>
+        <label className="space-y-1 sm:col-span-2"><span>Featured prize shirt {isPreview?"(preview only)":""}</span><select className={field} value={draft.prize} onChange={e=>edit({prize:e.target.value})}><option value="">Choose a shirt</option>{products.map(p=><option key={p.handle} value={p.handle}>{p.title}</option>)}</select></label>
         <label className="space-y-1"><span>Opens (Central time)</span><input className={field} type="datetime-local" value={draft.opens} onChange={e=>edit({opens:e.target.value})}/></label>
         <label className="space-y-1"><span>Closes (Central time)</span><input className={field} type="datetime-local" value={draft.closes} onChange={e=>edit({closes:e.target.value})}/></label>
         <p className="text-sm text-silver sm:col-span-2">Defaults to next Monday 9 AM through Sunday 6 PM Central. You can change these before scheduling.</p>
@@ -96,8 +97,8 @@ export default function ContestAdmin({products}:{products:{handle:string;title:s
       </fieldset>)}
       <button className={secondary} disabled={draft.questions.length>=30} onClick={()=>edit({questions:[...draft.questions,emptyQuestion()]})}>+ Add question</button>
       <div className="sticky bottom-0 z-10 space-y-3 rounded-lg border border-panel bg-charcoal p-4 shadow-lg">
-        <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed} disabled={!allComplete} onChange={e=>setReviewed(e.target.checked)}/>I reviewed every question, correct answer, prize and schedule. This is a private test only.</label>
-        <div className="flex flex-wrap gap-2"><button className={secondary} disabled={busy} onClick={()=>void run(async()=>{await save();})}>Save draft</button><button className={btn} disabled={busy||!allComplete||!reviewed} onClick={schedule}>Schedule private test</button></div>
+        <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed} disabled={!allComplete} onChange={e=>setReviewed(e.target.checked)}/>I reviewed every question, correct answer, prize and schedule. {isPreview?"This is a private test only.":"Scheduling will make the round available when it opens."}</label>
+        <div className="flex flex-wrap gap-2"><button className={secondary} disabled={busy} onClick={()=>void run(async()=>{await save();})}>Save draft</button><button className={btn} disabled={busy||!allComplete||!reviewed||!canSchedule} onClick={schedule}>{isPreview?"Schedule private test":"Schedule official round"}</button></div>
       </div>
     </section>}
     {view==="results"&&results&&<section className="space-y-4 rounded-lg border border-panel bg-charcoal p-4 sm:p-6">

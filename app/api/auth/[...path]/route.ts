@@ -7,7 +7,7 @@ type Context = { params: Promise<{ path: string[] }> };
 
 async function handle(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", req: NextRequest, context: Context) {
   if (!authIsConfigured()) {
-    return Response.json({ error: "Preview authentication disabled." }, { status: 404 });
+    return Response.json({ error: "Authentication disabled." }, { status: 404 });
   }
   return getAuth().handler()[method](req, context);
 }
