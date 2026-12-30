@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FOOTER_LINKS } from "@/data/config";
 import Logo from "./Logo";
+import AnalyticsPreferences from "./AnalyticsPreferences";
 
 export default function Footer() {
   return (
@@ -28,6 +29,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
+          <AnalyticsPreferences />
           <p className="mt-4 text-center text-xs text-white/60">
             © 2026 Shirt Nerd XL. Independent; not affiliated with Star Trek or Star Wars. Requests only — no payment is collected on this site.
           </p>
