@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Container from "@/components/ui/Container";
 import QuizPlayer from "@/components/trivia/QuizPlayer";
 
@@ -14,6 +15,9 @@ export default function ChallengePage() {
       <p className="eyebrow text-lime">ShirtNerdXL · Practice round 001</p>
       <h1 className="mt-3 font-display text-3xl uppercase tracking-tight sm:text-5xl">The Nerd Challenge</h1>
       <p className="mb-8 mt-3 leading-relaxed text-silver">Five questions. No timer. No prizes or official entries in this practice preview.</p>
+      <div className="mb-6 rounded border border-panel bg-charcoal px-4 py-3 text-sm">
+        <Link href="/challenge/sign-in" className="font-bold text-lime underline underline-offset-4">Test Google sign-in for the future timed challenge →</Link>
+      </div>
       <QuizPlayer />
     </Container>
   </section>;

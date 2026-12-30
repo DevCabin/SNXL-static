@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
       <div className="mt-6 space-y-4 text-sm leading-7 text-ink/80">
         <p>
           This website is a catalog with request forms. There is no account
-          system or online checkout. Optional website analytics help us understand how visitors use the site.
+          system for shopping or online checkout. Optional website analytics help us understand how visitors use the site.
         </p>
         <p>
           <strong>What we collect.</strong> When you send a request or contact
@@ -28,6 +28,14 @@ export default function PrivacyPolicyPage() {
           <strong>How it is handled.</strong> Forms are delivered by Formspree,
           our form processor. Submissions are emailed to us so we can answer
           your request. We do not sell your information or use it for automated marketing.
+        </p>
+        <p>
+          <strong>Trivia sign-in (private preview).</strong> If you choose to sign in with Google
+          for the trivia test, Google and our authentication provider Neon process your
+          account identity, name and email address to create a session. No contest entry
+          is submitted during this test. We do not request permission to read your
+          Gmail, Drive, or other Google account contents. Signing in does not subscribe
+          you to marketing emails.
         </p>
         <p>
           <strong>Optional analytics.</strong> With your permission, we use Google
