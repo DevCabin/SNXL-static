@@ -4,7 +4,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How ShirtNerdXL handles request forms and optional website analytics.",
+  description: "How ShirtNerdXL handles shirt requests, Google trivia sign-in, and optional analytics.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -35,6 +35,13 @@ export default function PrivacyPolicyPage() {
           account identity, name and email address to create a session. Sign-in alone does not enter a contest. Practice previews do not award prizes. When an official timed round opens, the game stores your authentication account ID, selected answers, timestamps, score, time and the accepted contest-rules version to enforce one attempt and calculate rank. Eligibility is self-confirmed and final prize eligibility is reviewed separately. The owner uses account email and results to administer the competition and contact eligible winners. We do not publish participant email addresses or send trivia answers to analytics. We do not request permission to read your
           Gmail, Drive, or other Google account contents. Signing in does not subscribe
           you to marketing emails.
+        </p>
+        <p>
+          <strong>Service providers.</strong> Neon hosts the authentication and trivia
+          records; Vercel hosts the website. Formspree handles contact and shirt requests.
+          When fulfilling an accepted order or prize, we share necessary delivery
+          information with the print and delivery providers, including Gelato, as needed
+          for fulfillment.
         </p>
         <p>
           <strong>Optional analytics.</strong> With your permission, we use Google

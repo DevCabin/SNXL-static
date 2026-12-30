@@ -18,7 +18,9 @@ export const FOOTER_LINKS = [
   { label: "About", href: "/about" },
   { label: "How Ordering Works", href: "/how-ordering-works" },
   { label: "Contact", href: "/contact" },
+  { label: "Weekly Nerd Challenge", href: "/trivia" },
   { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Service", href: "/terms-of-service" },
   { label: "Shipping & Returns", href: "/shipping-returns" },
 ];
 

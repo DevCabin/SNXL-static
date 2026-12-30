@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/how-ordering-works",
     "/contact",
     "/privacy-policy",
+    "/trivia",
+    "/terms-of-service",
     "/shipping-returns",
   ].map(path => ({
     url: `${SITE_URL}${path}`,
