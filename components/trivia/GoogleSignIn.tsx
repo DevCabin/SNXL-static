@@ -1,11 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
 export default function GoogleSignIn({ signedIn }: { signedIn: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+
+  const attemptedExchange = useRef(false);
+  useEffect(() => {
+    if (signedIn || attemptedExchange.current ||
+        !new URLSearchParams(window.location.search).has("neon_auth_session_verifier")) return;
+    attemptedExchange.current = true;
+    setPending(true);
+    // The browser SDK forwards the returned OAuth verifier into getSession.
+    // The same-origin auth handler establishes the HttpOnly session cookie.
+    authClient.getSession().then(({ data, error: authError }) => {
+      if (!authError && data?.session && data.user) {
+        window.location.replace("/challenge/sign-in");
+        return;
+      }
+      setError("Google returned successfully, but your session could not be restored. Please try again.");
+      setPending(false);
+    }).catch(() => {
+      setError("Google returned successfully, but your session could not be restored. Please try again.");
+      setPending(false);
+    });
+  }, [signedIn]);
 
   async function handleClick() {
     setPending(true);
