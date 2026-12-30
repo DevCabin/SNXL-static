@@ -9,6 +9,9 @@ test("private quiz PostgreSQL engine: attempt, deadline, duplicates, scoring and
     const migration = await readFile(new URL("../db/trivia-preview.sql", import.meta.url), "utf8");
     await db.exec(migration);
     await db.exec(migration); // idempotency
+    const adminMigration=await readFile(new URL("../db/trivia-admin.sql",import.meta.url),"utf8");
+    await db.exec(adminMigration);
+    await db.exec(adminMigration);
     const play = async (u, action, position = null, question = null, option = null) =>
       (await db.query("select snxl_trivia_preview.play($1,$2,$3,$4,$5,$6) as state", ["private-preview-001", u, action, position, question, option])).rows[0].state;
     const getCorrect = async id => (await db.query("select correct_option from snxl_trivia_preview.questions where id=$1",[id])).rows[0].correct_option;
@@ -58,14 +61,44 @@ test("private quiz PostgreSQL engine: attempt, deadline, duplicates, scoring and
     assert.equal(b.status,"finished");
     assert.equal(b.score,4);
     assert.ok(b.elapsedMs<state.elapsedMs);
-    assert.equal(b.rank,1);
+    assert.equal(b.rank,2);
+    assert.equal((await play("alice","status")).rank,1);
+    let perfect=await play("perfect","start");
+    for(let i=0;i<5;i++) perfect=await selectAnswer("perfect",perfect);
+    assert.equal(perfect.score,5);
+    assert.equal(perfect.rank,1);
     assert.equal((await play("alice","status")).rank,2);
+    assert.equal((await play("bob","status")).rank,3);
+    // Exact same server timestamp shares rank.
+    await db.exec("update snxl_trivia_preview.attempts set finished_at=(select finished_at from snxl_trivia_preview.attempts where user_id='alice') where user_id='bob'");
+    assert.equal((await play("bob","status")).rank,2);
+
     let c=await play("carol","start");
     await db.query("update snxl_trivia_preview.attempts set question_started_at=clock_timestamp()-interval '65 seconds' where user_id=$1",["carol"]);
+    await db.query("select snxl_trivia_preview.settle($1)",["private-preview-001"]);
     c=await play("carol","status");
     assert.deepEqual([c.status,c.score,c.elapsedMs],["finished",0,60000]);
     await db.query("update snxl_trivia_preview.rounds set opens_at=clock_timestamp()-interval '2 days',closes_at=clock_timestamp()-interval '1 day'");
     assert.equal((await play("dave","start")).status,"closed");
     assert.equal((await play("alice","status")).status,"finished");
+    const draft="preview-00000000-0000-4000-8000-000000000001",draft2="preview-00000000-0000-4000-8000-000000000002";
+    const qs=Array.from({length:5},(_,i)=>({prompt:"Test "+i,options:["One","Two","Three","Four"],correct:0}));
+    const future=new Date(Date.now()+3600000).toISOString(), close=new Date(Date.now()+86400000).toISOString();
+    const save=async (id,questionBank)=> (await db.query("select snxl_trivia_preview.save_draft($1,$2,$3,$4,$5,$6) as ok",[id,"Test round","test-prize",future,close,JSON.stringify(questionBank)])).rows[0].ok;
+    const schedule=async id=>(await db.query("select snxl_trivia_preview.schedule_round($1) as result",[id])).rows[0].result;
+    assert.equal(await save(draft,qs.slice(0,4)),true);
+    assert.equal(await schedule(draft),"incomplete");
+    assert.equal(await save(draft,qs),true);
+    assert.equal((await db.query("select snxl_trivia_preview.play($1,'no','status') as state",[draft])).rows[0].state.status,"closed");
+    assert.equal(await schedule(draft),"scheduled");
+    assert.equal(await save(draft,qs),false);
+    assert.equal(await save(draft2,qs),true);
+    assert.equal(await schedule(draft2),"overlap");
+    assert.equal((await db.query("select snxl_trivia_preview.unschedule_round($1) as ok",[draft])).rows[0].ok,true);
+    assert.equal(await schedule(draft2),"scheduled");
+    await db.query("update snxl_trivia_preview.rounds set opens_at=clock_timestamp()-interval '1 second' where id=$1",[draft2]);
+    assert.equal((await db.query("select snxl_trivia_preview.unschedule_round($1) as ok",[draft2])).rows[0].ok,false);
+    const newPlay=await db.query("select snxl_trivia_preview.play($1,'new','start') as state",[draft2]);
+    assert.equal(newPlay.rows[0].state.status,"playing");
   } finally { await db.close(); }
 });

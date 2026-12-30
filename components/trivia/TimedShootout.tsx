@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoundAction, RoundState } from "@/lib/trivia/types";
 
-export default function TimedShootout() {
+export default function TimedShootout({roundId}:{roundId:string}) {
   const [round, setRound] = useState<RoundState | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -22,7 +22,7 @@ export default function TimedShootout() {
       const sentAt = performance.now();
       const response = await fetch("/api/trivia-preview", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action), cache: "no-store",
+        body: JSON.stringify({...action,roundId}), cache: "no-store",
       });
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Request failed.");
@@ -41,7 +41,7 @@ export default function TimedShootout() {
       requestInFlight.current = false;
       if (mounted.current) setBusy(false);
     }
-  }, []);
+  }, [roundId]);
 
   useEffect(() => {
     mounted.current = true;
@@ -82,11 +82,11 @@ export default function TimedShootout() {
         <li>Five randomly ordered questions, with shuffled choices.</li>
         <li>You have up to 12 seconds per question. Answers and timeouts advance the round.</li>
         <li>One attempt for this test round. Refreshing or leaving does not stop the clock.</li>
-        <li>Highest score wins the ranking; faster total time breaks ties. Timeouts count as 12 seconds. Equal scores and times share a rank in this preview.</li>
+        <li>Highest score ranks first; earliest server-recorded finish breaks ties. Timeouts count as 12 seconds. Exact timestamp ties share rank in this preview.</li>
       </ul>
       <button type="button" onClick={() => void request({ action: "start" })} disabled={busy || Boolean(error)} className="w-full rounded bg-lime px-6 py-4 text-lg font-bold text-ink disabled:opacity-60">{busy ? "Starting…" : "Start my timed attempt"}</button>
     </>}
-    {round?.status === "closed" && <p role="status">This private round is closed. You can still play the free practice quiz.</p>}
+    {round?.status === "closed" && <p role="status">This private round is not accepting entries right now. You can still play the free practice quiz.</p>}
     {round?.status === "playing" && <>
       <div className="flex items-center justify-between gap-3">
         <span className="font-bold uppercase tracking-wide text-silver">Question {round.position} of 5</span>

@@ -4,7 +4,7 @@ import type { RoundAction, RoundState } from "@/lib/trivia/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const ROUND = "private-preview-001";
+
 const response = (data: unknown, status = 200) => Response.json(data, {
   status, headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" },
 });
@@ -37,17 +37,20 @@ export async function POST(request: Request) {
     // Read bounded JSON; reject large/invalid inputs. Only session identity is authoritative.
     const raw = await request.text();
     if (raw.length > 1024) return response({ error: "Invalid request." }, 400);
-    let action: RoundAction | null;
-    try { action = readAction(JSON.parse(raw)); } catch { action = null; }
-    if (!action) return response({ error: "Invalid request." }, 400);
+    let action: RoundAction | null; let round: string;
+    try { const parsed=JSON.parse(raw); action=readAction(parsed); round=parsed.roundId||"private-preview-001"; } catch { return response({error:"Invalid request."},400); }
+    if (!action || typeof round!=="string" || (round!=="private-preview-001" && !/^preview-[0-9a-f-]{36}$/.test(round))) return response({ error: "Invalid request." }, 400);
     const sql = neon(process.env.DATABASE_URL);
     // Restrict entry to a verified account actually linked to Google.
     const provider = await sql`SELECT EXISTS (
       SELECT 1 FROM neon_auth.account WHERE "userId" = ${user.id} AND "providerId" = 'google'
     ) AS google`;
     if (!provider[0].google) return response({ error: "A Google-linked account is required." }, 403);
+    const chosen=await sql`SELECT id FROM snxl_trivia_preview.rounds WHERE id=${round} AND scheduled`;
+    if (!chosen.length) return response({ error: "Round unavailable." }, 404);
+    await sql`SELECT snxl_trivia_preview.settle(${round})`;
     const result = await sql`SELECT snxl_trivia_preview.play(
-      ${ROUND}, ${user.id}, ${action.action},
+      ${round}, ${user.id}, ${action.action},
       ${action.action === "answer" ? action.position : null}::integer,
       ${action.action === "answer" ? action.questionId : null}::text,
       ${action.action === "answer" ? action.optionId : null}::text
