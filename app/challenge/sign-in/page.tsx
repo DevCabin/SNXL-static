@@ -25,6 +25,7 @@ export default async function SignInPage() {
             {user ? <div role="status"><p className="font-bold text-lime">Google sign-in successful</p>
               <p className="mt-2 break-words text-sm text-silver">Signed in as {user.email}.</p>
               <p className="mt-2 text-sm text-silver">Your Google account will identify your single weekly attempt when the competition opens.</p>
+              <Link href="/challenge/shootout" className="mt-4 inline-block rounded bg-lime px-5 py-3 font-bold text-ink">Open the timed shootout test →</Link>
               </div> : <p className="text-sm text-silver">Choose your Google account. No separate password or marketing subscription is required.</p>}
             <GoogleSignIn signedIn={Boolean(user)} />
           </>}

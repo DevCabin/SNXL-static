@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
           <strong>Trivia sign-in (private preview).</strong> If you choose to sign in with Google
           for the trivia test, Google and our authentication provider Neon process your
           account identity, name and email address to create a session. No contest entry
-          is submitted during this test. We do not request permission to read your
+          is submitted during this test. The private timed round stores your authentication account ID, selected answers, timestamps, score and total time to enforce one attempt and calculate your test rank. We show only your own score, time and rank. We do not request permission to read your
           Gmail, Drive, or other Google account contents. Signing in does not subscribe
           you to marketing emails.
         </p>

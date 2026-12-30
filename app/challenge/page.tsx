@@ -16,7 +16,8 @@ export default function ChallengePage() {
       <h1 className="mt-3 font-display text-3xl uppercase tracking-tight sm:text-5xl">The Nerd Challenge</h1>
       <p className="mb-8 mt-3 leading-relaxed text-silver">Five questions. No timer. No prizes or official entries in this practice preview.</p>
       <div className="mb-6 rounded border border-panel bg-charcoal px-4 py-3 text-sm">
-        <Link href="/challenge/sign-in" className="font-bold text-lime underline underline-offset-4">Test Google sign-in for the future timed challenge →</Link>
+        <Link href="/challenge/sign-in" className="font-bold text-lime underline underline-offset-4">Test Google sign-in →</Link>
+        <Link href="/challenge/shootout" className="ml-4 font-bold text-lime underline underline-offset-4">Try the timed shootout preview →</Link>
       </div>
       <QuizPlayer />
     </Container>
