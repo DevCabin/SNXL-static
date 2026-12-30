@@ -4,7 +4,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How ShirtNerdXL handles the information you send through its request forms.",
+  description: "How ShirtNerdXL handles request forms and optional website analytics.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
       <div className="mt-6 space-y-4 text-sm leading-7 text-ink/80">
         <p>
           This website is a catalog with request forms. There is no account
-          system, no checkout, and no advertising trackers installed by us.
+          system or online checkout. Optional website analytics help us understand how visitors use the site.
         </p>
         <p>
           <strong>What we collect.</strong> When you send a request or contact
@@ -27,8 +27,21 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>How it is handled.</strong> Forms are delivered by Formspree,
           our form processor. Submissions are emailed to us so we can answer
-          your request. We do not sell or share your information with anyone
-          else, and we do not use it for automated marketing.
+          your request. We do not sell your information or use it for automated marketing.
+        </p>
+        <p>
+          <strong>Optional analytics.</strong> With your permission, we use Google
+          Analytics to measure visits, page navigation, and general site usage.
+          Google may use cookies and process browser, device, and approximate
+          location information. Analytics are not required to browse or
+          request a shirt. We do not send shirt-request or contact form
+          contents to Google Analytics, and we disable advertising personalization
+          and Google Signals in our analytics configuration. Use Analytics
+          preferences in the site footer to accept or decline analytics or
+          change your choice. Learn more about{" "}
+          <a className="font-medium underline" href="https://policies.google.com/technologies/partner-sites">
+            how Google uses data from partner sites
+          </a>.
         </p>
         <p>
           <strong>What we never collect.</strong> We never ask for card numbers,
