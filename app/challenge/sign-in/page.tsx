@@ -35,7 +35,7 @@ export default async function SignInPage() {
               {canEnter&&<Link href="/challenge/shootout" className="mt-4 inline-block rounded bg-lime px-5 py-3 font-bold text-ink">{isPreview?"Open the timed shootout test":"Open the timed shootout"} →</Link>}
               {admin&&<Link href="/challenge/admin" className="ml-3 mt-3 inline-block font-bold text-lime underline">Contest admin →</Link>}
               </div> : <p className="text-sm text-silver">Choose your Google account. No separate password or marketing subscription is required.</p>}
-            <GoogleSignIn signedIn={Boolean(user)} />
+            <GoogleSignIn signedIn={Boolean(user)} requireEligibility={!isPreview&&canEnter} />
           </>}
         <div className="flex flex-wrap gap-4 text-sm">
           <Link href="/challenge" className="underline hover:text-lime">Back to practice</Link>

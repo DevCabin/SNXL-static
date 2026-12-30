@@ -38,7 +38,7 @@ export default function ContestAdmin({products,isPreview=true,canSchedule=true}:
   const resultView=(id:string,page=0)=>void run(async()=>{const d=await call({action:"results",id,page});setResults(d as Results);setView("results");});
   const completed=draft.questions.filter(complete).length;
   const distinct=new Set(draft.questions.map(q=>q.prompt.trim().toLowerCase())).size===draft.questions.length;
-  const allComplete=completed===draft.questions.length&&completed>=5&&distinct&&!!draft.title.trim()&&!!draft.prize;
+  const allComplete=completed===draft.questions.length&&(isPreview?completed>=5:completed===5)&&distinct&&!!draft.title.trim()&&!!draft.prize;
   return <div className="space-y-5">
     <nav aria-label="Admin views" className="flex flex-wrap gap-2">
       <button className={view==="overview"?btn:secondary} disabled={busy} onClick={overview}>Overview</button>
@@ -88,7 +88,7 @@ export default function ContestAdmin({products,isPreview=true,canSchedule=true}:
           <div className="flex flex-wrap gap-2"><button className={btn} disabled={busy} onClick={()=>{if(draft.questions.some(q=>q.prompt.trim()||q.options.some(o=>o.trim()))&&!window.confirm("Replace the questions currently in the draft?"))return;edit({questions:generated});setGenerated(null);}}>Populate editor</button><button className={secondary} disabled={busy||draft.questions.length+generated.length>30} onClick={()=>{edit({questions:[...draft.questions.filter(q=>q.prompt||q.options.some(Boolean)),...generated]});setGenerated(null);}}>Append questions</button><button className={secondary} onClick={()=>setGenerated(null)}>Discard</button></div>
         </div>}
       </div>
-      <div className="flex items-center justify-between gap-3"><h3 className="text-xl font-bold">Question bank</h3><span className="text-sm text-silver">{completed}/{draft.questions.length} complete · at least 5</span></div>
+      <div className="flex items-center justify-between gap-3"><h3 className="text-xl font-bold">Question bank</h3><span className="text-sm text-silver">{completed}/{draft.questions.length} complete · {isPreview?"at least 5":"exactly 5 to schedule"}</span></div>
       {draft.questions.map((q,i)=><fieldset key={i} className="space-y-3 rounded-lg border border-panel bg-charcoal p-4"><legend className="px-2 font-bold">Question {i+1} {complete(q)?"✓":""}</legend>
         <label className="block"><span className="sr-only">Question {i+1} prompt</span><input aria-label={`Question ${i+1} prompt`} className={field} placeholder="Question text" value={q.prompt} maxLength={250} onChange={e=>question(i,{prompt:e.target.value})}/></label>
         <p className="text-sm text-silver">Select the correct answer.</p>
@@ -97,7 +97,7 @@ export default function ContestAdmin({products,isPreview=true,canSchedule=true}:
       </fieldset>)}
       <button className={secondary} disabled={draft.questions.length>=30} onClick={()=>edit({questions:[...draft.questions,emptyQuestion()]})}>+ Add question</button>
       <div className="sticky bottom-0 z-10 space-y-3 rounded-lg border border-panel bg-charcoal p-4 shadow-lg">
-        <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed} disabled={!allComplete} onChange={e=>setReviewed(e.target.checked)}/>I reviewed every question, correct answer, prize and schedule. {isPreview?"This is a private test only.":"Scheduling will make the round available when it opens."}</label>
+        <label className="flex gap-2 text-sm"><input type="checkbox" checked={reviewed} disabled={!allComplete} onChange={e=>setReviewed(e.target.checked)}/>I reviewed every question, correct answer, prize and schedule. {isPreview?"This is a private test only.":"Scheduling will make the round available when it opens. Use exactly five verified questions and a fulfillment-approved prize."}</label>
         <div className="flex flex-wrap gap-2"><button className={secondary} disabled={busy} onClick={()=>void run(async()=>{await save();})}>Save draft</button><button className={btn} disabled={busy||!allComplete||!reviewed||!canSchedule} onClick={schedule}>{isPreview?"Schedule private test":"Schedule official round"}</button></div>
       </div>
     </section>}
@@ -106,7 +106,7 @@ export default function ContestAdmin({products,isPreview=true,canSchedule=true}:
       <p className="text-silver">{results.counts.started} started · {results.counts.finished} finished · {results.counts.started-results.counts.finished} still active</p>
       <p className="rounded border border-panel bg-space p-3 text-sm">{results.round.closed?"Round closed: review final candidate order.":"Provisional rankings: the round has not closed."} Rank by highest score, then earliest server finish. Exact timestamp ties share rank and require review. No prizes are automatically awarded. Entries with no answers also require review.</p>
       <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Rank</th><th className="p-2">Account</th><th className="p-2">Score</th><th className="p-2">Finished (CT)</th><th className="p-2">Time</th></tr></thead><tbody>
-      {results.rows.map((r,i)=><tr key={i} className="border-t border-panel"><td className="p-2"><strong>#{r.rank}</strong>{r.rank===1?" · Shirt candidate":r.rank<=4?" · Coupon candidate":""}{r.answered===0?" · Review":""}</td><td className="break-all p-2">{r.email||"Account unavailable"}</td><td className="p-2">{r.score}/5</td><td className="p-2">{centralDisplay(r.finished)}</td><td className="p-2">{(r.elapsedMs/1000).toFixed(3)}s</td></tr>)}
+      {results.rows.map((r,i)=><tr key={i} className="border-t border-panel"><td className="p-2"><strong>{r.rank>0?`#${r.rank}`:"—"}</strong>{r.answered>0?(r.rank===1?" · Shirt candidate":r.rank>0&&r.rank<=4?" · Coupon candidate":""):""}{r.answered===0?" · Ineligible: no answers":""}</td><td className="break-all p-2">{r.email||"Account unavailable"}</td><td className="p-2">{r.score}/5</td><td className="p-2">{centralDisplay(r.finished)}</td><td className="p-2">{(r.elapsedMs/1000).toFixed(3)}s</td></tr>)}
       </tbody></table></div>
       {!results.rows.length&&<p>No completed attempts yet.</p>}
       <div className="flex flex-wrap gap-2"><button className={secondary} disabled={busy||results.page===0} onClick={()=>resultView(results.round.id,results.page-1)}>Previous</button><button className={secondary} disabled={busy||(results.page+1)*25>=results.counts.finished} onClick={()=>resultView(results.round.id,results.page+1)}>Next</button></div>

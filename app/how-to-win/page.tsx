@@ -1,17 +1,32 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import Container from "@/components/ui/Container";
-import HowToPlay from "@/components/trivia/HowToPlay";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import Container from '@/components/ui/Container';
+import { contestEntryEnabled, triviaMode } from '@/lib/trivia/mode';
+import { PILOT_RULES_VERSION } from '@/lib/trivia/rules';
 
-export const metadata: Metadata = { title: "How to Win", robots: { index: false, follow: true } };
+export const metadata: Metadata={title:'Weekly Nerd Challenge — Official Contest Rules',robots:{index:false,follow:true}};
 
-export default function HowToWinPage() {
-  return <Container className="py-14 md:py-20">
-    <p className="eyebrow text-deepred">The game plan · Preview</p>
+export default function HowToWinPage(){
+  const open=triviaMode()==='production'&&contestEntryEnabled();
+  return <Container className="max-w-3xl py-12 md:py-16">
+    <p className="eyebrow text-deepred">ShirtNerdXL · {open?'Contest rules':'Proposed pilot rules · Not open for entries'}</p>
     <h1 className="mt-3 font-display text-4xl uppercase sm:text-5xl">How to win</h1>
-    <p className="mt-4 max-w-2xl text-lg leading-relaxed">We're planning a free weekly trivia contest with a ShirtNerdXL shirt as the winner's prize and coupons for runners-up. The official prize, eligibility, deadlines and rules will be published before entries open.</p>
-    <div className="mt-8"><HowToPlay /></div>
-    <p className="mt-6 max-w-2xl text-sm leading-relaxed text-ink/75">No purchase is required to play practice. This preview does not accept entries, collect contact details or award prizes. ShirtNerdXL is an independent brand and is not affiliated with Star Trek or Star Wars.</p>
-    <Link href="/challenge" className="arcade-button mt-6 bg-lime text-ink hover:bg-lime-dark">Try the practice round →</Link>
+    <div className="mt-6 rounded-lg border border-ink/15 bg-lime p-5 text-ink">
+      <p className="font-display text-xl uppercase">No purchase necessary</p>
+      <p className="mt-2">Five questions. Twelve seconds each. One attempt per person. A free featured shirt for the winner, including standard shipping, plus $5 shirt coupons for the next three eligible finishers.</p>
+      {!open&&<p className="mt-2 font-bold">The official competition has not opened. Practice and testing do not count as entries or award prizes.</p>}
+    </div>
+    <div className="mt-8 space-y-7 leading-relaxed text-ink/85">
+      <section><h2 className="font-display text-xl text-ink">1. Sponsor and eligibility</h2><p className="mt-2">ShirtNerdXL sponsors this free skill-based trivia competition. It is open to legal residents of the 48 contiguous United States and District of Columbia who are at least 18 and have reached the age of majority in their jurisdiction at entry. The sponsor, those who administer the contest or prepare questions, and their immediate family and household members are ineligible. Void where prohibited. No purchase, entry fee or paid subscription is required or improves your ranking.</p></section>
+      <section><h2 className="font-display text-xl text-ink">2. Weekly entry period</h2><p className="mt-2">The standard weekly round opens Monday at 9:00 AM and closes Sunday at 6:00 PM Central time. The exact dates, featured prize and entry deadline for each round will be shown on the challenge page before opening. Start no later than one minute before the published close so all questions can be completed within the entry window. All times are measured by the contest server.</p></section>
+      <section><h2 className="font-display text-xl text-ink">3. How to enter</h2><p className="mt-2">Sign in with a verified Google account, confirm eligibility, accept these rules and start the official timed challenge. One attempt per person per weekly round, regardless of the number of accounts or devices. Each participant receives the same five questions, with question and answer-option order shuffled. Each correct answer earns one point; wrong or unanswered questions earn zero. You have 12 seconds per question. Once started, the timer cannot be paused, reset or replayed; refreshing or disconnecting does not stop it. An unanswered timed-out question advances automatically. Entries with no answers submitted are not eligible for prizes.</p></section>
+      <section><h2 className="font-display text-xl text-ink">4. Fair play and results</h2><p className="mt-2">Complete the challenge yourself. No searching for answers, AI assistance, outside help, sharing questions or answers during an open round, automation, account duplication or tampering. The timer and scoring are enforced on the server, but final eligibility and evidence of unfair play are reviewed by the owner. Rankings are provisional until the round closes and eligibility is confirmed. The highest score ranks first; if scores tie, the earliest server-recorded completion wins (not fastest elapsed play time). If score and finish timestamps tie exactly, tied eligible entrants answer additional identical timed skill questions until the tie is resolved. No random drawing determines a winner.</p></section>
+      <section><h2 className="font-display text-xl text-ink">5. Prizes and runner-up coupons</h2><p className="mt-2">The highest-ranked eligible participant receives one featured ShirtNerdXL shirt in an available size and color, with standard shipping to an eligible U.S. address included at no charge. The featured design, available sizes and approximate retail value will be displayed for each official round. The next three eligible finishers each receive one $5 discount on a single eligible ShirtNerdXL shirt; shipping and applicable taxes are extra. Coupons are optional to redeem, valid for 30 days after issuance, one per person, not stackable with other offers, and cannot be exchanged for cash. Prizes are not transferable or redeemable for cash. If the featured design is unavailable, an equivalent or higher-value available shirt will be offered. The sponsor pays standard shipping for the grand prize; recipients are responsible for taxes, if applicable.</p></section>
+      <section><h2 className="font-display text-xl text-ink">6. Claiming a prize</h2><p className="mt-2">After the round closes, the sponsor will contact provisional prize recipients at their verified Google account email. Respond within seven calendar days of the notification and provide the information reasonably required to confirm eligibility, size and shipping, if applicable. No credit card, payment or fee will be requested to claim the free shirt. A recipient who does not respond, declines or is found ineligible may be replaced by the next eligible ranked participant. The sponsor may award fewer prizes if there are not enough eligible entries. Coupons are sent directly to recipients with redemption instructions.</p></section>
+      <section><h2 className="font-display text-xl text-ink">7. Technical problems and questions</h2><p className="mt-2">If a material error in a question, security issue or technical failure compromises fair scoring, the sponsor may suspend or void the affected round and announce a fair remedy, such as a replacement round. The rules and prize terms will not change for an open round to favor individual entrants. Report accessibility or contest questions to <a className="font-bold underline" href="mailto:shirtnerdxl@gmail.com">shirtnerdxl@gmail.com</a>.</p></section>
+      <section><h2 className="font-display text-xl text-ink">8. Privacy and independence</h2><p className="mt-2">Google sign-in and contest attempt records are used to enforce entry limits, calculate ranks and contact eligible recipients. Shipping details are requested only when needed for fulfillment. Email addresses are not published, and entering does not sign you up for marketing. See the <Link className="font-bold underline" href="/privacy-policy">privacy policy</Link>. ShirtNerdXL is independent and the contest is not sponsored, endorsed or administered by Star Trek, Star Wars, Google or their owners.</p></section>
+    </div>
+    <p className="mt-8 text-sm text-ink/70">Rules version: {PILOT_RULES_VERSION}</p>
+    <Link href={open?'/challenge/shootout':'/challenge'} className="arcade-button mt-5 bg-lime text-ink hover:bg-lime-dark">{open?'Enter the timed challenge':'Try practice trivia'} →</Link>
   </Container>;
 }

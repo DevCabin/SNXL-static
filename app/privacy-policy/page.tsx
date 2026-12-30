@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>Trivia sign-in and entries.</strong> If you choose to sign in with Google
           for trivia, Google and our authentication provider Neon process your
-          account identity, name and email address to create a session. Sign-in alone does not enter a contest. Practice previews do not award prizes. When an official timed round opens, the game stores your authentication account ID, selected answers, timestamps, score and total time to enforce one attempt and calculate rank. The owner uses account email and results to administer the competition and contact eligible winners. We do not publish participant email addresses or send trivia answers to analytics. We do not request permission to read your
+          account identity, name and email address to create a session. Sign-in alone does not enter a contest. Practice previews do not award prizes. When an official timed round opens, the game stores your authentication account ID, selected answers, timestamps, score, time and the accepted contest-rules version to enforce one attempt and calculate rank. Eligibility is self-confirmed and final prize eligibility is reviewed separately. The owner uses account email and results to administer the competition and contact eligible winners. We do not publish participant email addresses or send trivia answers to analytics. We do not request permission to read your
           Gmail, Drive, or other Google account contents. Signing in does not subscribe
           you to marketing emails.
         </p>

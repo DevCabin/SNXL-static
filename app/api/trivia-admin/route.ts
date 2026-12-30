@@ -56,8 +56,13 @@ export async function POST(req:Request){
     if(p.action==="schedule"&&roundId(p.id)){
       if(!contestEntryEnabled()) return reply({error:"Official contest launch is locked. Save a draft instead."},409);
       if(p.reviewed!==true)return reply({error:"Review each correct answer before scheduling."},400);
-      const r=await sql`SELECT ${schema}.schedule_round(${p.id}) AS result`;
-      const errors:Record<string,string>={locked:"The round is locked.",dates:"Set future opening and closing times at least a minute apart and no more than seven days apart.",incomplete:"Add a title, prize and at least five complete questions with four distinct choices and a selected correct answer.",overlap:"Another scheduled round overlaps these dates.",duplicate:"Question prompts must be unique."};
+      if(mode==="production") {
+        const current=await sql`SELECT prize_handle FROM ${schema}.rounds WHERE id=${p.id}`;
+        const approved=(process.env.SNXL_TRIVIA_APPROVED_PRIZES||"").split(',').map(v=>v.trim()).filter(Boolean);
+        if(!current.length||!approved.includes(current[0].prize_handle))return reply({error:"Verify prize print availability, rights and cost before scheduling this shirt."},409);
+      }
+      const r=mode==="production"?await sql`SELECT ${schema}.schedule_official_round(${p.id}) AS result`:await sql`SELECT ${schema}.schedule_round(${p.id}) AS result`;
+      const errors:Record<string,string>={locked:"The round is locked.",dates:"Set future opening and closing times at least a minute apart and no more than seven days apart.",incomplete:"Add a title, prize and at least five complete questions with four distinct choices and a selected correct answer.",overlap:"Another scheduled round overlaps these dates.",duplicate:"Question prompts must be unique.",five_required:"An official round must have exactly five complete questions for equal difficulty.",weekly_dates:"The pilot runs Monday 9 AM through Sunday 6 PM Central."};
       return r[0].result==="scheduled"?reply({ok:true}):reply({error:errors[r[0].result]||"Could not schedule this round."},409);
     }
     if(p.action==="unschedule"&&roundId(p.id)){
@@ -69,11 +74,16 @@ export async function POST(req:Request){
       if(!r.length||!r[0].scheduled)return reply({error:"Schedule the round before viewing results."},404);
       await sql`SELECT ${schema}.settle(${p.id})`;
       const page=Number.isInteger(p.page)?Math.max(0,Math.min(1000,p.page)):0;
-      const [rows,counts]=await Promise.all([
-        sql`SELECT rank() OVER(ORDER BY a.score DESC,a.finished_at ASC)::int AS rank,u.email,a.score,a.finished_at AS finished,a.elapsed_ms AS "elapsedMs",
+      const rowsQuery = mode==="production" ? sql`WITH candidates AS (
+          SELECT a.*, u.email, (SELECT count(*)::int FROM jsonb_array_elements(a.responses) v WHERE v->>'kind'='answer') AS answered,
+          a.rules_version IS NOT NULL AND a.rules_accepted_at IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_array_elements(a.responses) v WHERE v->>'kind'='answer') AS eligible
+          FROM ${schema}.attempts a LEFT JOIN neon_auth."user" u ON u.id::text=a.user_id WHERE a.round_id=${p.id} AND a.finished_at IS NOT NULL)
+          SELECT CASE WHEN eligible THEN rank() OVER(ORDER BY eligible DESC,score DESC,finished_at ASC)::int ELSE 0 END AS rank,email,score,finished_at AS finished,elapsed_ms AS "elapsedMs",answered
+          FROM candidates ORDER BY eligible DESC,score DESC,finished_at ASC,user_id ASC LIMIT 25 OFFSET ${page*25}` : sql`SELECT rank() OVER(ORDER BY a.score DESC,a.finished_at ASC)::int AS rank,u.email,a.score,a.finished_at AS finished,a.elapsed_ms AS "elapsedMs",
           (SELECT count(*)::int FROM jsonb_array_elements(a.responses) v WHERE v->>'kind'='answer') AS answered
           FROM ${schema}.attempts a LEFT JOIN neon_auth."user" u ON u.id::text=a.user_id
-          WHERE a.round_id=${p.id} AND a.finished_at IS NOT NULL ORDER BY a.score DESC,a.finished_at ASC,a.user_id ASC LIMIT 25 OFFSET ${page*25}`,
+          WHERE a.round_id=${p.id} AND a.finished_at IS NOT NULL ORDER BY a.score DESC,a.finished_at ASC,a.user_id ASC LIMIT 25 OFFSET ${page*25}`;
+      const [rows,counts]=await Promise.all([rowsQuery,
         sql`SELECT count(*)::int AS started,count(*) FILTER(WHERE finished_at IS NOT NULL)::int AS finished FROM ${schema}.attempts WHERE round_id=${p.id}`
       ]);
       return reply({round:r[0],rows,counts:counts[0],page});

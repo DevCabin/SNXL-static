@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { PILOT_RULES_VERSION, PILOT_ELIGIBILITY } from "@/lib/trivia/rules";
 import type { RoundAction, RoundState } from "@/lib/trivia/types";
 
 export default function TimedShootout({roundId,isPreview=true}:{roundId:string;isPreview?:boolean}) {
@@ -8,6 +10,7 @@ export default function TimedShootout({roundId,isPreview=true}:{roundId:string;i
   const [remainingMs, setRemainingMs] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [rulesAccepted,setRulesAccepted]=useState(false);
   const requestInFlight = useRef(false);
   const estimatedDeadline = useRef(0);
   const expiredRequested = useRef(false);
@@ -79,12 +82,13 @@ export default function TimedShootout({roundId,isPreview=true}:{roundId:string;i
     {round?.status === "ready" && <>
       <h2 className="font-display text-2xl uppercase">Ready to play?</h2>
       <ul className="list-disc space-y-2 pl-5 text-silver">
-        <li>Five randomly ordered questions, with shuffled choices.</li>
+        <li>{isPreview?"Five randomly ordered questions, with shuffled choices.":"The same five questions for every entrant, with shuffled question and answer order."}</li>
         <li>You have up to 12 seconds per question. Answers and timeouts advance the round.</li>
         <li>One attempt for this round. Refreshing or leaving does not stop the clock.</li>
         <li>Highest score ranks first; earliest server-recorded finish breaks ties. Timeouts count as 12 seconds. Exact timestamp ties share rank and require review.</li>
       </ul>
-      <button type="button" onClick={() => void request({ action: "start" })} disabled={busy || Boolean(error)} className="w-full rounded bg-lime px-6 py-4 text-lg font-bold text-ink disabled:opacity-60">{busy ? "Starting…" : "Start my timed attempt"}</button>
+      {!isPreview&&<div className="space-y-3 rounded border border-panel p-4"><Link href="/how-to-win" target="_blank" rel="noopener" className="font-bold text-lime underline">Read the official rules</Link><label className="flex gap-3 text-sm"><input type="checkbox" checked={rulesAccepted} onChange={e=>setRulesAccepted(e.target.checked)}/><span>{PILOT_ELIGIBILITY}</span></label></div>}
+      <button type="button" onClick={() => void request(isPreview?{action:"start"}:{action:"start",rulesVersion:PILOT_RULES_VERSION})} disabled={busy || Boolean(error) || (!isPreview&&!rulesAccepted)} className="w-full rounded bg-lime px-6 py-4 text-lg font-bold text-ink disabled:opacity-60">{busy ? "Starting…" : "Start my timed attempt"}</button>
     </>}
     {round?.status === "closed" && <p role="status">This round is not accepting entries right now. You can still play the free practice quiz.</p>}
     {round?.status === "playing" && <>
@@ -108,7 +112,7 @@ export default function TimedShootout({roundId,isPreview=true}:{roundId:string;i
         <div className="rounded border border-panel bg-space p-4"><p className="text-sm text-silver">Score</p><p className="font-display text-3xl">{round.score}/5</p></div>
         <div className="rounded border border-panel bg-space p-4"><p className="text-sm text-silver">Total time</p><p className="font-display text-3xl">{(round.elapsedMs / 1000).toFixed(3)}s</p></div>
       </div>
-      <p className="font-bold">Current {isPreview?"test ":""}rank: #{round.rank} of {round.completed} finished {round.completed === 1 ? "attempt" : "attempts"}</p>
+      {round.eligibleForPrize===false?<p className="font-bold">No answers were submitted, so this attempt is not eligible for prizes.</p>:<p className="font-bold">Current {isPreview?"test ":"provisional "}rank: #{round.rank} of {round.completed} finished {round.completed === 1 ? "attempt" : "attempts"}</p>}
       <p className="text-silver">Your one attempt is saved. There is no replay for this timed round. {isPreview?"This is not an official contest entry and there are no prizes.":"Rankings are provisional until the contest closes and eligibility is confirmed."}</p>
     </div>}
   </div>;

@@ -30,8 +30,9 @@ export default async function ShootoutPage({searchParams}:{searchParams:Promise<
     <Container className="max-w-2xl py-10 md:py-16">
       <p className="eyebrow text-lime">{isPreview?"Private preview · No prizes":"Official weekly challenge"}</p>
       <h1 className="mt-3 font-display text-3xl uppercase sm:text-5xl">The Nerd Shootout</h1>
-      <p className="mb-6 mt-3 text-silver">Five questions. Twelve seconds per question. One shot. {isPreview?"This uses a separate sample question bank and does not count as a contest entry.":"See the official rules before entering."}</p>
-      <div className="mb-5 rounded border border-panel p-4"><h2 className="font-bold">{round.title}</h2><p className="text-sm text-silver">{centralDisplay(round.opens_at)} – {centralDisplay(round.closes_at)}</p>{prize&&<p className="text-sm">{isPreview?"Featured test prize:":"Featured prize:"} {prize.title}</p>}</div>
+      <p className="mb-6 mt-3 text-silver">Five questions. Twelve seconds per question. One shot. {isPreview?"This uses a separate sample question bank and does not count as a contest entry.":"No purchase necessary."}</p>
+      {!isPreview&&<Link className="mb-5 inline-block text-lime underline" href="/how-to-win">Official rules and eligibility →</Link>}
+      <div className="mb-5 rounded border border-panel p-4"><h2 className="font-bold">{round.title}</h2><p className="text-sm text-silver">{centralDisplay(round.opens_at)} – {centralDisplay(round.closes_at)}</p>{prize&&<p className="text-sm">{isPreview?"Featured test prize:":"Featured prize:"} {prize.title}{!isPreview&&<> · Approx. retail value ${Math.max(prize.fromPrice,...Object.values(prize.standardPrices)).toFixed(2)} depending on size; standard shipping included. {prize.sizesKnown.length>0&&<>Available sizes listed: {prize.sizesKnown.join(", ")}. </>}<Link className="underline" href={`/products/${prize.handle}`}>See prize shirt</Link>.</>}</p>}</div>
       {verified ? <TimedShootout roundId={round.id} isPreview={isPreview} /> : <div className="rounded-lg border border-panel bg-charcoal p-6">
         <p className="mb-4">{isPreview?"Sign in with Google to test the one-attempt rule.":"Sign in with Google to enter once per round."}</p>
         <Link href="/challenge/sign-in" className="inline-block rounded bg-lime px-5 py-3 font-bold text-ink">Sign in with Google</Link>
