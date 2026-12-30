@@ -4,7 +4,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How ShirtNerdXL handles request forms and optional website analytics.",
+  description: "How ShirtNerdXL handles shirt requests, Google trivia sign-in, and optional analytics.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -14,8 +14,9 @@ export default function PrivacyPolicyPage() {
       <SectionTitle>Privacy policy</SectionTitle>
       <div className="mt-6 space-y-4 text-sm leading-7 text-ink/80">
         <p>
-          This website is a catalog with request forms. There is no account
-          system or online checkout. Optional website analytics help us understand how visitors use the site.
+          This website is a catalog with request forms and a planned weekly trivia service.
+          There is no account system for shopping or online checkout. Optional website
+          analytics help us understand how visitors use the site.
         </p>
         <p>
           <strong>What we collect.</strong> When you send a request or contact
@@ -28,6 +29,27 @@ export default function PrivacyPolicyPage() {
           <strong>How it is handled.</strong> Forms are delivered by Formspree,
           our form processor. Submissions are emailed to us so we can answer
           your request. We do not sell your information or use it for automated marketing.
+        </p>
+        <p>
+          <strong>Google sign-in and trivia.</strong> If you choose to sign in with
+          Google for trivia, Google and our authentication provider Neon process your
+          account identifier, name and email address to authenticate you and create a
+          session. When official rounds open, we use your account identifier, selected
+          answers, score, timestamps, elapsed time and contest-rules acceptance to
+          administer the game, enforce entry limits and calculate rankings. We use your
+          name and email to manage your account and contact eligible winners. Sign-in
+          alone does not enter a contest. Practice activities do not award prizes.
+          We do not ask for access to your Gmail, Drive or other Google account contents,
+          sell your Google account data, or use sign-in to enroll you in marketing.
+          Official contest entries are currently closed.
+        </p>
+        <p>
+          <strong>Service providers.</strong> Neon hosts the authentication and trivia
+          records; Vercel hosts the website. Formspree handles contact and shirt requests.
+          When fulfilling an accepted order or prize, we share necessary delivery
+          information with the print and delivery providers, including Gelato, as needed
+          for fulfillment. Participant email addresses are not published in trivia
+          rankings or sent to website analytics.
         </p>
         <p>
           <strong>Optional analytics.</strong> With your permission, we use Google
@@ -50,7 +72,9 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>Retention.</strong> Request and contact emails are kept only
           as long as needed to answer and fulfil your request — up to 24
-          months — and then deleted.
+          months — and then deleted. Trivia account and entry records are retained
+          only as needed to operate accounts, administer contests, prevent duplicate
+          entries, resolve prize claims and respond to deletion requests.
         </p>
         <p>
           <strong>Your choices.</strong> You can ask what we hold about you or

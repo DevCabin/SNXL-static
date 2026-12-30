@@ -28,6 +28,16 @@ export default function HomePage() {
         </Container>
       </section>
 
+      <section className="border-b border-ink/10 bg-white">
+        <Container className="flex flex-col items-start justify-between gap-4 py-7 sm:flex-row sm:items-center">
+          <div>
+            <p className="font-display text-xl uppercase">Coming soon: Weekly Nerd Challenge</p>
+            <p className="mt-2 text-sm leading-6">Five timed Star Trek and Star Wars questions. Free to play when the contest opens.</p>
+          </div>
+          <Button href="/trivia">Learn more</Button>
+        </Container>
+      </section>
+
       <section className="py-14 md:py-20">
         <Container>
           <SectionTitle>Featured designs</SectionTitle>
