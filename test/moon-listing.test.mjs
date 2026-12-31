@@ -18,11 +18,13 @@ test("That’s No Moon uses the same three price tiers as BOLDLY GO, without cha
   assert.equal(formatPriceTiers(STANDARD_PRICES), "L–3XL $24.99 · 4XL–5XL $26.99");
 });
 
-test("new design is preview-only and makes no claim of stock, SKU, or supplier readiness", () => {
-  assert.equal(moon.previewOnly, true);
+test("owner-confirmed prize supports L–5XL without claiming imported variants or automated stock", () => {
+  assert.equal(moon.previewOnly, false);
+  assert.equal(boldly.previewOnly,true);
+  assert.equal(native.find(p=>p.handle==="skywalker-family-portrait-tee").previewOnly,true);
   assert.equal(moon.selectionMode, "preference");
   assert.deepEqual(moon.colorsKnown, ["Black"]);
-  assert.deepEqual(moon.sizesKnown, []);
+  assert.deepEqual(moon.sizesKnown, ["L","XL","2XL","3XL","4XL","5XL"]);
   assert.deepEqual(moon.knownCombos, []);
   assert.equal(moon.gelatoProductId, null);
   assert.equal(moon.urlPath, "/products/" + moon.handle);

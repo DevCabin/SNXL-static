@@ -1,20 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Container from '@/components/ui/Container';
-import { contestEntryEnabled, triviaMode } from '@/lib/trivia/mode';
+import { getPublicRound } from '@/lib/trivia/public-round-server';
+import { centralDisplay } from '@/lib/trivia/admin-types';
 import { PILOT_RULES_VERSION } from '@/lib/trivia/rules';
 
 export const metadata: Metadata={title:'Weekly Nerd Challenge — Official Contest Rules',robots:{index:false,follow:true}};
 
-export default function HowToWinPage(){
-  const open=triviaMode()==='production'&&contestEntryEnabled();
+export const dynamic = 'force-dynamic';
+export default async function HowToWinPage(){
+  const round=await getPublicRound();
+  const open=round?.status==='open';
+  const resume=round?.status==='ending';
   return <Container className="max-w-3xl py-12 md:py-16">
-    <p className="eyebrow text-deepred">ShirtNerdXL · {open?'Contest rules':'Proposed pilot rules · Not open for entries'}</p>
+    <p className="eyebrow text-deepred">ShirtNerdXL · {round?'Official contest rules':'Contest rules · No official round scheduled'}</p>
     <h1 className="mt-3 font-display text-4xl uppercase sm:text-5xl">How to win</h1>
     <div className="mt-6 rounded-lg border border-ink/15 bg-lime p-5 text-ink">
       <p className="font-display text-xl uppercase">No purchase necessary</p>
       <p className="mt-2">Five questions. Twelve seconds each. One attempt per person. A free featured shirt for the winner, including standard shipping, plus $5 shirt coupons for the next three eligible finishers.</p>
-      {!open&&<p className="mt-2 font-bold">The official competition has not opened. Practice and testing do not count as entries or award prizes.</p>}
+      {round?.status==='upcoming'&&<p className="mt-2 font-bold">Next round opens {centralDisplay(round.opens)}.</p>}
+      {!round&&<p className="mt-2 font-bold">No official round is currently announced. Practice and testing do not count as entries or award prizes.</p>}
+      {resume&&<p className="mt-2 font-bold">The entry period ends shortly; new attempts are closed.</p>}
     </div>
     <div className="mt-8 space-y-7 leading-relaxed text-ink/85">
       <section><h2 className="font-display text-xl text-ink">1. Sponsor and eligibility</h2><p className="mt-2">ShirtNerdXL sponsors this free skill-based trivia competition. It is open to legal residents of the 48 contiguous United States and District of Columbia who are at least 18 and have reached the age of majority in their jurisdiction at entry. The sponsor, those who administer the contest or prepare questions, and their immediate family and household members are ineligible. Void where prohibited. No purchase, entry fee or paid subscription is required or improves your ranking.</p></section>
@@ -27,6 +33,6 @@ export default function HowToWinPage(){
       <section><h2 className="font-display text-xl text-ink">8. Privacy and independence</h2><p className="mt-2">Google sign-in and contest attempt records are used to enforce entry limits, calculate ranks and contact eligible recipients. Shipping details are requested only when needed for fulfillment. Email addresses are not published, and entering does not sign you up for marketing. See the <Link className="font-bold underline" href="/privacy-policy">privacy policy</Link>. ShirtNerdXL is independent and the contest is not sponsored, endorsed or administered by Star Trek, Star Wars, Google or their owners.</p></section>
     </div>
     <p className="mt-8 text-sm text-ink/70">Rules version: {PILOT_RULES_VERSION}</p>
-    <Link href={open?'/challenge/shootout':'/challenge'} className="arcade-button mt-5 bg-lime text-ink hover:bg-lime-dark">{open?'Enter the timed challenge':'Try practice trivia'} →</Link>
+    <Link href={(open||resume)&&round?`/challenge/shootout?round=${encodeURIComponent(round.id)}`:'/challenge'} className="arcade-button mt-5 bg-lime text-ink hover:bg-lime-dark">{open?'Enter the timed challenge':resume?'Resume your attempt':'Try practice trivia'} →</Link>
   </Container>;
 }

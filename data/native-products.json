@@ -107,7 +107,14 @@
     "colorsKnown": [
       "Black"
     ],
-    "sizesKnown": [],
+    "sizesKnown": [
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL",
+      "5XL"
+    ],
     "selectionMode": "preference",
     "fromPrice": 24.99,
     "standardPrices": {
@@ -119,7 +126,7 @@
       "5XL": 28.99
     },
     "gelatoProductId": null,
-    "previewOnly": true
+    "previewOnly": false
   },
   {
     "handle": "skywalker-family-portrait-tee",

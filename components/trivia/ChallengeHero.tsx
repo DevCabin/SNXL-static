@@ -1,7 +1,14 @@
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 
-export default function ChallengeHero() {
+import { centralDisplay } from "@/lib/trivia/admin-types";
+import type { PublicRound } from "@/lib/trivia/public-round";
+
+export default function ChallengeHero({ round }: { round: PublicRound | null }) {
+  const enter = round?.status === "open";
+  const resume = round?.status === "ending";
+  const roundLink = round ? `/challenge/shootout?round=${encodeURIComponent(round.id)}` : "/challenge";
+  const statusLabel = enter ? "Official round open" : resume ? "Round ending" : round ? "Next round scheduled" : "Practice available";
   return (
     <section className="challenge-sky relative overflow-hidden bg-space text-cream">
       <Container className="relative grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[1.15fr_.85fr] lg:gap-14">
@@ -9,7 +16,7 @@ export default function ChallengeHero() {
           <div className="eyebrow flex flex-wrap items-center gap-3 text-lime">
             <span className="inline-block h-2 w-2 bg-lime" aria-hidden="true" />
             The weekly nerd challenge
-            <span className="border border-silver/50 px-2 py-1 text-[10px] text-silver">Practice preview</span>
+            <span className="border border-silver/50 px-2 py-1 text-[10px] text-silver">{statusLabel}</span>
           </div>
           <h1 className="mt-5 font-display text-[clamp(2.65rem,7.1vw,6.25rem)] uppercase leading-[.96] tracking-tight">
             Two universes.<br /><span className="text-lime">One challenge.</span>
@@ -18,18 +25,21 @@ export default function ChallengeHero() {
             Think you know your Star Trek and Star Wars? Five questions. Show off your nerd credentials.
           </p>
           <p className="mt-3 max-w-xl leading-relaxed text-silver">
-            We're testing a new weekly trivia experience. Play the practice round now; the free-shirt contest is coming soon.
+            {round ? <><strong className="text-cream">{round.title}</strong><br />
+              {round.status === "upcoming" ? "Opens " + centralDisplay(round.opens) : "Closes " + centralDisplay(round.closes)}.
+              {resume ? " New attempts are closed; finish an existing attempt before the deadline." : " Win a free featured shirt or a runner-up coupon. No purchase necessary."}</>
+              : "Play the free practice round while you wait for the next official contest."}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link href="/challenge" className="arcade-button bg-lime text-ink hover:bg-lime-dark">Play trivia <span aria-hidden="true">→</span></Link>
+            <Link href={enter || resume ? roundLink : "/challenge"} className="arcade-button bg-lime text-ink hover:bg-lime-dark">{enter ? "Enter challenge" : resume ? "Resume challenge" : "Play practice"} <span aria-hidden="true">→</span></Link>
             <Link href="/designs" className="arcade-button border border-silver text-cream hover:border-lime hover:text-lime">Browse nerd shirts</Link>
           </div>
-          <p className="mt-5 font-mono text-xs uppercase tracking-wide text-silver">Free to play · 5 questions · no sign-up</p>
+          <p className="mt-5 font-mono text-xs uppercase tracking-wide text-silver">{round ? "Free to enter · 5 questions · 12 seconds each · Google sign-in" : "Free practice · 5 questions · no sign-up"}</p>
         </div>
         <div className="relative">
           <div className="mission-card overflow-hidden border border-panel bg-charcoal/90 p-5 sm:p-8">
             <div className="flex justify-between gap-2 border-b border-panel pb-4 font-mono text-xs uppercase tracking-wider text-silver">
-              <span>Transmission 001</span><span className="text-cyan">Test signal</span>
+              <span>Weekly transmission</span><span className="text-cyan">{round ? statusLabel : "Practice signal"}</span>
             </div>
             <svg viewBox="0 0 440 310" role="img" aria-label="Original retro space illustration: two planets, elliptical orbits, a distant star, and a rocket-shaped marker" className="mx-auto my-4 w-full max-w-[440px]">
               <defs>

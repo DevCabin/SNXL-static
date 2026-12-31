@@ -9,7 +9,7 @@
     "optimize-images": "node scripts/optimize-images.mjs",
     "normalize": "node scripts/normalize-catalog.mjs",
     "validate": "node scripts/validate.mjs",
-    "test:trivia": "node --test test/trivia-preview.test.mjs test/trivia-production.test.mjs test/trivia-gates.test.mjs test/trivia-rules.test.mjs"
+    "test:trivia": "node --test test/trivia-preview.test.mjs test/trivia-production.test.mjs test/trivia-gates.test.mjs test/trivia-rules.test.mjs test/trivia-public-round.test.mjs"
   },
   "dependencies": {
     "@neon/auth": "0.10.0",

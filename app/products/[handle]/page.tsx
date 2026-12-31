@@ -48,7 +48,7 @@ export default async function ProductPage({
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="min-w-0">
             <Gallery images={product.gallery} title={product.title} />
-            {product.previewOnly && <p className="mt-2 text-xs leading-relaxed text-ink/70">Illustrative product and lifestyle mockups; final print placement and fit may vary.</p>}
+            {(product.previewOnly || product.handle === "thats-no-moon-sci-fi-crossover-tee") && <p className="mt-2 text-xs leading-relaxed text-ink/70">Illustrative product and lifestyle mockups; final print placement and fit may vary.</p>}
           </div>
           <ProductView product={product} />
         </div>

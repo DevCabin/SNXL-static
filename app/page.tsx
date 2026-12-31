@@ -7,31 +7,35 @@ import ChallengeHero from "@/components/trivia/ChallengeHero";
 import PrizeFeature from "@/components/trivia/PrizeFeature";
 import HowToPlay from "@/components/trivia/HowToPlay";
 import { getByHandle, getFeatured } from "@/lib/catalog";
+import { getPublicRound } from "@/lib/trivia/public-round-server";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "ShirtNerdXL — Nerd Trivia & Graphic Tees up to 5XL" },
-  description: "Test your Star Trek and Star Wars knowledge in the Nerd Challenge practice round, then browse graphic tees up to 5XL.",
+  description: "Test your Star Trek and Star Wars knowledge in the Weekly Nerd Challenge, then browse graphic tees up to 5XL.",
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const round = await getPublicRound();
   const featured = getFeatured().slice(0, 4);
-  const prize = getByHandle("legonaut-totally-qualified-for-space");
+  const prize = getByHandle(round?.prize || "legonaut-totally-qualified-for-space");
   return (
     <>
-      <ChallengeHero />
+      <ChallengeHero round={round} />
       <section className="border-y border-ink/10 bg-lime text-ink">
         <Container className="grid grid-cols-1 divide-y divide-ink/20 py-4 text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {["Star Trek × Star Wars", "Free practice · No signup", "Graphic tees up to 5XL"].map(label => <p key={label} className="px-2 py-2 font-mono text-xs font-bold uppercase tracking-wide">{label}</p>)}
+          {["Star Trek × Star Wars", round ? "Free contest · No purchase" : "Free practice · No signup", "Graphic tees up to 5XL"].map(label => <p key={label} className="px-2 py-2 font-mono text-xs font-bold uppercase tracking-wide">{label}</p>)}
         </Container>
       </section>
-      {prize && <Container className="py-12 md:py-16"><PrizeFeature product={prize}/></Container>}
+      {prize && <Container className="py-12 md:py-16"><PrizeFeature product={prize} official={!!round}/></Container>}
       <section className="bg-space py-12 text-cream md:py-16">
         <Container>
           <p className="eyebrow text-cyan">Your mission briefing</p>
           <SectionTitle className="mt-2">How it works</SectionTitle>
-          <div className="mt-7"><HowToPlay/></div>
-          <Link href="/how-to-win" className="mt-6 inline-block font-mono text-sm font-bold text-lime underline underline-offset-4">Read the contest plan →</Link>
+          <div className="mt-7"><HowToPlay official={!!round}/></div>
+          <Link href="/how-to-win" className="mt-6 inline-block font-mono text-sm font-bold text-lime underline underline-offset-4">Read the contest rules →</Link>
         </Container>
       </section>
       <section className="py-12 md:py-16">
