@@ -120,3 +120,7 @@ Validation snapshot (2026-11-20): `next build` green with 53 SSG routes · 10 ro
 **Pending owner tasks:** delete the `[TEST]` Formspree submission · save Gelato design templates · offline backup incl. `image-masters/` · provide Shopify source for the 11 missing designs (see `NEXT-STEPS.md`).
 
 SNXL-static
+
+### Native design previews
+
+New ShirtNerdXL designs may be added to `data/native-products.json` using the normalized Product schema. This file is separate from the historical generated catalog so future normalization of legacy imports does not overwrite newly authored listings. Put optimized public gallery images in `public/products/<handle>/`; keep high-resolution print originals outside the public site. Use `previewOnly: true` until actual fulfillment, availability and pricing are approved. Drafts use request-preference selectors but do not accept requests or personal information; production builds set `VERCEL_ENV=production` and exclude drafts. Verify a preview with `VERCEL_ENV=preview npm run build` and `VERCEL_ENV=preview npm run validate`.

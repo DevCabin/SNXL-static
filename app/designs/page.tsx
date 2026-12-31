@@ -20,8 +20,9 @@ export default async function DesignsPage({
   return (
     <div className="py-12 md:py-16">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <p className="eyebrow mb-3 text-deepred">Wear your obsession</p>
         <h1 className="font-display text-3xl uppercase tracking-tight sm:text-4xl">
-          All designs
+          The Nerd Shop
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-ink/70">
           {products.length} original designs. Search or filter by tag — every

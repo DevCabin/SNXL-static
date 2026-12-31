@@ -4,16 +4,17 @@ export const SITE_URL =
 export const FORMSPREE_ENDPOINT = "https://formspree.io/f/xoedlbzy";
 
 export const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Funny", href: "/designs?tag=funny" },
-  { label: "Sci Fi", href: "/designs?tag=sci-fi" },
-  { label: "Gamer", href: "/designs?tag=gamer" },
-  { label: "Random", href: "/designs?tag=random" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Play Trivia", href: "/challenge" },
+  { label: "Nerd Shop", href: "/designs" },
+  { label: "Past Challenges", href: "/challenges" },
+  { label: "How to Win", href: "/how-to-win" },
 ];
 
 export const FOOTER_LINKS = [
+  { label: "Play Trivia", href: "/challenge" },
+  { label: "Nerd Shop", href: "/designs" },
+  { label: "Past Challenges", href: "/challenges" },
+  { label: "How to Win", href: "/how-to-win" },
   { label: "About", href: "/about" },
   { label: "How Ordering Works", href: "/how-ordering-works" },
   { label: "Contact", href: "/contact" },
@@ -24,6 +25,9 @@ export const FOOTER_LINKS = [
 ];
 
 export const FEATURED_HANDLES = [
+  "boldly-go-retro-cosmic-stripes-tee",
+  "thats-no-moon-sci-fi-crossover-tee",
+  "skywalker-family-portrait-tee",
   "id-rather-die-than-drink-decaf",
   "embrace-the-chaos-kitty-branded-tee-up-to-5xl",
   "support-squad-orange-controller-gamer-tee",

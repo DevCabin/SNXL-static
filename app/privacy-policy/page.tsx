@@ -14,9 +14,8 @@ export default function PrivacyPolicyPage() {
       <SectionTitle>Privacy policy</SectionTitle>
       <div className="mt-6 space-y-4 text-sm leading-7 text-ink/80">
         <p>
-          This website is a catalog with request forms and a planned weekly trivia service.
-          There is no account system for shopping or online checkout. Optional website
-          analytics help us understand how visitors use the site.
+          This website is a catalog with request forms. There is no account
+          system for shopping or online checkout. Optional website analytics help us understand how visitors use the site.
         </p>
         <p>
           <strong>What we collect.</strong> When you send a request or contact
@@ -31,32 +30,25 @@ export default function PrivacyPolicyPage() {
           your request. We do not sell your information or use it for automated marketing.
         </p>
         <p>
-          <strong>Google sign-in and trivia.</strong> If you choose to sign in with
-          Google for trivia, Google and our authentication provider Neon process your
-          account identifier, name and email address to authenticate you and create a
-          session. When official rounds open, we use your account identifier, selected
-          answers, score, timestamps, elapsed time and contest-rules acceptance to
-          administer the game, enforce entry limits and calculate rankings. We use your
-          name and email to manage your account and contact eligible winners. Sign-in
-          alone does not enter a contest. Practice activities do not award prizes.
-          We do not ask for access to your Gmail, Drive or other Google account contents,
-          sell your Google account data, or use sign-in to enroll you in marketing.
-          Official contest entries are currently closed.
+          <strong>Trivia sign-in and entries.</strong> If you choose to sign in with Google
+          for trivia, Google and our authentication provider Neon process your
+          account identity, name and email address to create a session. Sign-in alone does not enter a contest. Practice previews do not award prizes. When an official timed round opens, the game stores your authentication account ID, selected answers, timestamps, score, time and the accepted contest-rules version to enforce one attempt and calculate rank. Eligibility is self-confirmed and final prize eligibility is reviewed separately. The owner uses account email and results to administer the competition and contact eligible winners. We do not publish participant email addresses or send trivia answers to analytics. We do not request permission to read your
+          Gmail, Drive, or other Google account contents. Signing in does not subscribe
+          you to marketing emails.
         </p>
         <p>
           <strong>Service providers.</strong> Neon hosts the authentication and trivia
           records; Vercel hosts the website. Formspree handles contact and shirt requests.
           When fulfilling an accepted order or prize, we share necessary delivery
           information with the print and delivery providers, including Gelato, as needed
-          for fulfillment. Participant email addresses are not published in trivia
-          rankings or sent to website analytics.
+          for fulfillment.
         </p>
         <p>
           <strong>Optional analytics.</strong> With your permission, we use Google
           Analytics to measure visits, page navigation, and general site usage.
           Google may use cookies and process browser, device, and approximate
           location information. Analytics are not required to browse or
-          request a shirt. We do not send shirt-request or contact form
+          participate in trivia. We do not send shirt-request or contact form
           contents to Google Analytics, and we disable advertising personalization
           and Google Signals in our analytics configuration. Use Analytics
           preferences in the site footer to accept or decline analytics or
@@ -72,9 +64,7 @@ export default function PrivacyPolicyPage() {
         <p>
           <strong>Retention.</strong> Request and contact emails are kept only
           as long as needed to answer and fulfil your request — up to 24
-          months — and then deleted. Trivia account and entry records are retained
-          only as needed to operate accounts, administer contests, prevent duplicate
-          entries, resolve prize claims and respond to deletion requests.
+          months — and then deleted. We keep trivia account and entry records as needed to administer the service, prevent duplicate entries, resolve prize claims and respond to deletion requests.
         </p>
         <p>
           <strong>Your choices.</strong> You can ask what we hold about you or

@@ -35,6 +35,7 @@ export const metadata: Metadata = {
     description:
       "Bold, humorous, geeky graphic T-shirts in sizes up to 5XL. Request-based ordering, no payment collected online.",
   },
+  ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}),
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],
     shortcut: ["/favicon.png"],

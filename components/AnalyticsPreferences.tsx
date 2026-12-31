@@ -93,11 +93,11 @@ export default function AnalyticsPreferences() {
       </button>
       {ready && open && (
         <section id="snxl-analytics-preferences" aria-label="Analytics preferences"
-          className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-lg rounded-xl border border-white/25 bg-charcoal p-4 text-left text-sm text-white shadow-xl sm:left-auto sm:right-4">
+          className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-lg rounded-xl border border-white/25 bg-space p-4 text-left text-sm text-cream shadow-xl sm:left-auto sm:right-4">
           <p className="font-bold">Help us improve ShirtNerdXL</p>
           <p className="mt-2 text-xs leading-relaxed text-white/80">
             May we use optional analytics cookies to understand how the site is used?
-            This is not required to browse the site or request a shirt. Read our{" "}
+            This is not required to play or browse. Read our{" "}
             <Link href="/privacy-policy" className="underline">privacy policy</Link>.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

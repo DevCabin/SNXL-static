@@ -23,9 +23,9 @@ function OptionButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-w-14 border px-3 py-2 text-xs font-bold uppercase tracking-wider ${
+      className={`min-h-11 min-w-14 rounded border px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider ${
         active
-          ? "border-ink bg-ink text-white"
+          ? "border-ink bg-lime text-ink"
           : "border-ink/30 bg-white hover:border-ink"
       }`}
     >
@@ -54,12 +54,12 @@ export default function VariantSelector({
   return (
     <div className="space-y-5">
       {!strict && (
-        <p className="border border-ink/20 bg-white px-3 py-2 text-xs uppercase tracking-wider text-ink/70">
+        <p className="rounded border border-ink/20 bg-white px-3 py-2 text-xs uppercase tracking-wider text-ink/70">
           {REQUEST_COPY.preferenceLabel}
         </p>
       )}
       <fieldset>
-        <legend className="text-xs font-bold uppercase tracking-widest">Size</legend>
+        <legend className="font-mono text-xs font-bold uppercase tracking-widest">Size</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {sizes.map(s => (
             <OptionButton key={s} label={s} active={size === s} onClick={() => onSize(s)} />
@@ -68,7 +68,7 @@ export default function VariantSelector({
       </fieldset>
       {colors.length > 0 && (
         <fieldset>
-          <legend className="text-xs font-bold uppercase tracking-widest">Color</legend>
+          <legend className="font-mono text-xs font-bold uppercase tracking-widest">Color</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {colors.map(c => (
               <OptionButton key={c} label={c} active={color === c} onClick={() => onColor(c)} />

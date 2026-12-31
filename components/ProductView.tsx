@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Product } from "@/lib/types";
-import { SUPPORTED_SIZES, priceForSize, formatPrice } from "@/lib/pricing";
+import { SUPPORTED_SIZES, priceForSize, formatPrice, formatPriceTiers } from "@/lib/pricing";
 import {
   strictSizes,
   strictColors,
@@ -15,6 +15,7 @@ import { REQUEST_COPY } from "@/data/config";
 
 export default function ProductView({ product }: { product: Product }) {
   const strict = product.selectionMode === "strict";
+  const previewOnly = product.previewOnly === true;
   const initialSize = useMemo(
     () => (strict ? strictSizes(product)[0] : SUPPORTED_SIZES[0]),
     [product, strict]
@@ -37,22 +38,23 @@ export default function ProductView({ product }: { product: Product }) {
     }
   }
 
-  const price = priceForSize(size);
+  const price = priceForSize(size, product.standardPrices);
   const sku = bestMatchSku(product, size, color);
 
   return (
-    <div>
+    <div className="min-w-0">
+      <p className="eyebrow mb-3 text-deepred">{previewOnly ? "Nerd shop · New design preview" : "Nerd shop · Shirt request"}</p>
       <h1 className="font-display text-2xl uppercase leading-tight tracking-tight sm:text-3xl">
         {product.title}
       </h1>
-      <p className="mt-3 text-lg font-bold">
+      <p className="mt-4 text-2xl font-bold">
         {price !== null ? formatPrice(price) : formatPrice(product.fromPrice)}
-        <span className="ml-2 text-xs font-normal uppercase tracking-wider text-ink/60">
+        <span className="mt-1 block text-xs font-normal uppercase tracking-wider text-ink/70">
           shirt only — shipping &amp; taxes not included
         </span>
       </p>
       <p className="mt-1 text-xs uppercase tracking-wider text-ink/60">
-        L–3XL {formatPrice(24.99)} · 4XL–5XL {formatPrice(26.99)}
+        {formatPriceTiers(product.standardPrices)}
       </p>
 
       <div className="mt-6">
@@ -65,8 +67,15 @@ export default function ProductView({ product }: { product: Product }) {
         />
       </div>
 
-      <div className="mt-8 border border-ink/15 bg-white p-5">
-        <p className="text-sm leading-6 text-ink/80">{REQUEST_COPY.intro}</p>
+      {previewOnly ? (
+        <div className="mt-8 rounded-lg border border-ink/15 bg-white p-5 sm:p-6">
+          <h2 className="font-display text-lg uppercase">Coming soon</h2>
+          <p className="mt-2 text-sm leading-6 text-ink/80">This is a new design preview. Shirt requests will open after we confirm the garment, print and fulfillment. No orders or contact details are collected for this design yet.</p>
+        </div>
+      ) : (
+      <div className="mt-8 rounded-lg border border-ink/15 bg-white p-5 sm:p-6">
+        <h2 className="font-display text-lg uppercase">Request this design</h2>
+        <p className="mt-2 text-sm leading-6 text-ink/80">{REQUEST_COPY.intro}</p>
         <div className="mt-4">
           <RequestForm
             productTitle={product.title}
@@ -78,12 +87,13 @@ export default function ProductView({ product }: { product: Product }) {
           />
         </div>
       </div>
+      )}
 
-      <p className="mt-4 text-xs leading-5 text-ink/60">
+      {!previewOnly && <p className="mt-4 text-xs leading-5 text-ink/60">
         Sending a request is not a purchase and does not place an order. We
         confirm availability, shipping and payment by email before anything is
         printed.
-      </p>
+      </p>}
     </div>
   );
 }
